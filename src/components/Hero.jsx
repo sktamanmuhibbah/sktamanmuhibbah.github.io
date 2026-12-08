@@ -9,6 +9,7 @@ const Hero = () => {
   const heroImg = safeHttpUrl(profil.hero_image_url);
   // Video latar: pautan dari panel admin, atau fail video/hero.mp4 dalam projek
   const videoSrc = safeHttpUrl(profil.hero_video_url) || `${import.meta.env.BASE_URL}video/hero.mp4`;
+  const poster = heroImg || `${import.meta.env.BASE_URL}video/hero-poster.jpg`;
   const [videoOk, setVideoOk] = useState(true);
   const [reduceMotion, setReduceMotion] = useState(false);
 
@@ -45,7 +46,7 @@ const Hero = () => {
                 key={videoSrc}
                 className="absolute inset-0 w-full h-full object-cover"
                 src={videoSrc}
-                poster={heroImg || undefined}
+                poster={poster}
                 autoPlay
                 muted
                 loop
@@ -70,7 +71,7 @@ const Hero = () => {
         <div className="relative container-x w-full py-16 md:py-24">
           <div className="max-w-2xl text-white reveal">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-5">
-              {profil.code} · {profil.ppd}
+              {profil.code}
             </p>
             <h1 className="text-[34px] leading-[1.1] md:text-6xl font-bold">
               Selamat datang ke {profil.name}
