@@ -1,85 +1,52 @@
-import { Calendar, Tag, ArrowRight } from 'lucide-react';
-import { news } from '../data/sampleData';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { usePublishedList } from '../lib/data';
+import { formatDate } from '../lib/format';
+import SectionHeading from './SectionHeading';
+import ImageBox from './ImageBox';
 
 const News = () => {
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('ms-MY', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-  };
-
-  const getCategoryColor = (category) => {
-    const colors = {
-      Pengumuman: 'bg-blue-100 text-blue-800',
-      Pendaftaran: 'bg-green-100 text-green-800',
-      Pencapaian: 'bg-purple-100 text-purple-800',
-      Acara: 'bg-amber-100 text-amber-800',
-    };
-    return colors[category] || 'bg-gray-100 text-gray-800';
-  };
+  const { rows, loading } = usePublishedList('news', { order: 'date', limit: 30 });
+  const [showAll, setShowAll] = useState(false);
+  if (!loading && rows.length === 0) return null;
+  const list = showAll ? rows : rows.slice(0, 3);
 
   return (
-    <section id="news" className="py-20 bg-white">
-      <div className="section-container">
-        <div className="text-center mb-12">
-          <h2 className="section-title">Berita & Pengumuman</h2>
-          <p className="section-subtitle">
-            Berita terkini dan pengumuman penting dari sekolah
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          {news.map((item) => (
-            <div key={item.id} className="card group cursor-pointer">
-              {/* Image */}
-              <div className="relative h-56 overflow-hidden">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute top-4 left-4">
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${getCategoryColor(
-                      item.category
-                    )}`}
-                  >
-                    {item.category}
-                  </span>
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="p-6">
-                <div className="flex items-center gap-2 text-sm text-gray-500 mb-3">
-                  <Calendar size={16} />
-                  <span>{formatDate(item.date)}</span>
-                </div>
-
-                <h3 className="text-xl font-bold text-purple-900 mb-3 group-hover:text-amber-600 transition-colors">
-                  {item.title}
-                </h3>
-
-                <p className="text-gray-600 mb-4 line-clamp-3">{item.excerpt}</p>
-
-                <button className="inline-flex items-center gap-2 text-purple-900 font-semibold group-hover:text-amber-600 transition-colors">
-                  <span>Baca Selanjutnya</span>
-                  <ArrowRight
-                    size={18}
-                    className="group-hover:translate-x-1 transition-transform"
-                  />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* View All Button */}
-        <div className="text-center mt-12">
-          <button className="btn-primary">Lihat Semua Berita</button>
+    <section id="news" className="section bg-surface">
+      <div className="container-x">
+        <SectionHeading
+          eyebrow="Berita & Pengumuman"
+          title="Terkini dari sekolah"
+          action={
+            rows.length > 3 && (
+              <button onClick={() => setShowAll((v) => !v)} className="btn-secondary">
+                {showAll ? 'Tunjuk kurang' : `Lihat semua (${rows.length})`}
+              </button>
+            )
+          }
+        />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {loading
+            ? [0, 1, 2].map((i) => <div key={i} className="card h-80 animate-pulse bg-white" />)
+            : list.map((n) => (
+                <Link key={n.id} to={`/berita/${n.slug}`} className="card group flex flex-col">
+                  <ImageBox src={n.image_url} alt={n.image_alt || n.title} />
+                  <div className="p-5 flex flex-col flex-1">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="badge bg-primary-tint text-primary">{n.category}</span>
+                      <span className="text-muted">{formatDate(n.date)}</span>
+                    </div>
+                    <h3 className="mt-3 font-semibold text-lg text-ink leading-snug line-clamp-2 group-hover:text-primary">
+                      {n.title}
+                    </h3>
+                    {n.excerpt && <p className="mt-2 text-sm text-muted line-clamp-3">{n.excerpt}</p>}
+                    <span className="mt-auto pt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                      Baca lanjut <ArrowRight size={16} />
+                    </span>
+                  </div>
+                </Link>
+              ))}
         </div>
       </div>
     </section>

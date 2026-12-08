@@ -83,6 +83,10 @@ sk-taman-muhibbah/
 - `src/index.css` — gaya global dan komponen CSS.
 - `tailwind.config.js` — warna dan konfigurasi Tailwind CSS.
 
+## Versi 2 (panel admin)
+
+Ikut **PANDUAN.md** untuk setup Supabase, login dan panel admin (`/#/admin`). Skema database: `supabase/setup.sql`. Dokumen perancangan: folder `docs/`.
+
 ## Penting sebelum diterbitkan
 
 Kandungan berita, aktiviti, takwim, statistik dan gambar dalam projek ini ialah **data contoh / placeholder**, bukan pengesahan maklumat rasmi sekolah. Sila gantikan dengan maklumat yang telah disahkan oleh pihak sekolah.

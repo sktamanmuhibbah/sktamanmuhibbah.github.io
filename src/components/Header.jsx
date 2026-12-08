@@ -1,134 +1,96 @@
-import { useState, useEffect } from 'react';
-import { Menu, X, ChevronDown } from 'lucide-react';
-import { schoolInfo } from '../data/sampleData';
+import { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useSite } from '../lib/data';
+import { scrollToId } from '../lib/format';
+import Logo from './Logo';
+
+const navItems = [
+  { label: 'Utama', id: 'hero' },
+  { label: 'Profil', id: 'about' },
+  { label: 'Berita', id: 'news' },
+  { label: 'Aktiviti', id: 'activities' },
+  { label: 'Galeri', id: 'gallery' },
+  { label: 'Takwim', id: 'calendar' },
+  { label: 'Hubungi', id: 'contact' },
+];
 
 const Header = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { profil } = useSite();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 80;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - offset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth',
-      });
-      setIsMobileMenuOpen(false);
+  const go = (id) => {
+    setOpen(false);
+    if (location.pathname !== '/') {
+      navigate('/');
+      setTimeout(() => scrollToId(id), 120);
+    } else {
+      scrollToId(id);
     }
   };
 
-  const navItems = [
-    { label: 'Utama', id: 'hero' },
-    { label: 'Profil', id: 'about' },
-    { label: 'Berita', id: 'news' },
-    { label: 'Aktiviti', id: 'activities' },
-    { label: 'Galeri', id: 'gallery' },
-    { label: 'Takwim', id: 'calendar' },
-    { label: 'Hubungi', id: 'contact' },
-  ];
-
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-white shadow-lg py-3'
-          : 'bg-gradient-to-b from-purple-900/95 to-transparent py-5'
+      className={`fixed inset-x-0 top-0 z-40 bg-white/95 backdrop-blur transition-shadow ${
+        scrolled ? 'shadow-sm border-b border-line' : ''
       }`}
     >
-      <div className="section-container">
-        <div className="flex items-center justify-between">
-          {/* Logo & Nama Sekolah */}
-          <div className="flex items-center gap-3">
-            <div
-              className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl transition-all duration-300 ${
-                isScrolled
-                  ? 'bg-purple-900 text-amber-500'
-                  : 'bg-amber-500 text-purple-900'
-              }`}
-            >
-              SK
-            </div>
-            <div>
-              <h1
-                className={`font-bold text-lg leading-tight transition-colors duration-300 ${
-                  isScrolled ? 'text-purple-900' : 'text-white'
-                }`}
-              >
-                {schoolInfo.name}
-              </h1>
-              <p
-                className={`text-xs transition-colors duration-300 ${
-                  isScrolled ? 'text-gray-600' : 'text-amber-200'
-                }`}
-              >
-                {schoolInfo.code}
-              </p>
-            </div>
-          </div>
+      <div className="container-x flex h-16 items-center justify-between">
+        <button onClick={() => go('hero')} className="flex items-center gap-3 text-left">
+          <Logo url={profil.logo_url} name={profil.name} size={40} />
+          <span className="leading-tight">
+            <span className="block font-display font-bold text-ink text-[15px] md:text-base">{profil.name}</span>
+            <span className="block text-xs text-muted">{profil.slogan}</span>
+          </span>
+        </button>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Navigasi utama">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => go(item.id)}
+              className="px-3 py-2 rounded-lg text-sm font-medium text-muted hover:text-primary hover:bg-primary-tint transition-colors"
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <button
+          onClick={() => setOpen((v) => !v)}
+          className="lg:hidden p-2 rounded-lg text-ink hover:bg-surface"
+          aria-label={open ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={open}
+        >
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
+      {open && (
+        <nav className="lg:hidden border-t border-line bg-white" aria-label="Navigasi mudah alih">
+          <div className="container-x py-2">
             {navItems.map((item) => (
               <button
                 key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                  isScrolled
-                    ? 'text-gray-700 hover:text-purple-900 hover:bg-purple-50'
-                    : 'text-white hover:bg-white/10'
-                }`}
+                onClick={() => go(item.id)}
+                className="block w-full text-left px-3 py-3 rounded-lg text-ink font-medium hover:bg-primary-tint"
               >
                 {item.label}
               </button>
             ))}
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className={`lg:hidden p-2 rounded-lg transition-colors ${
-              isScrolled
-                ? 'text-purple-900 hover:bg-purple-50'
-                : 'text-white hover:bg-white/10'
-            }`}
-            aria-label="Toggle menu"
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        {isMobileMenuOpen && (
-          <nav className="lg:hidden mt-4 py-4 border-t border-gray-200/20">
-            <div className="flex flex-col gap-2">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`text-left px-4 py-3 rounded-lg font-medium transition-all duration-200 ${
-                    isScrolled
-                      ? 'text-gray-700 hover:bg-purple-50'
-                      : 'text-white hover:bg-white/10'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </nav>
-        )}
-      </div>
+          </div>
+        </nav>
+      )}
     </header>
   );
 };

@@ -1,110 +1,78 @@
-import { Target, Eye, CheckCircle2, Users } from 'lucide-react';
-import { visionMission, administration } from '../data/sampleData';
+import { Eye, Target, Check } from 'lucide-react';
+import { useSite, usePublishedList } from '../lib/data';
+import { safeHttpUrl } from '../lib/format';
+import SectionHeading from './SectionHeading';
 
 const About = () => {
+  const { visi_misi: vm } = useSite();
+  const { rows: staff } = usePublishedList('staff', {
+    order: 'sort_order',
+    ascending: true,
+    statusField: 'published',
+  });
+
   return (
-    <section id="about" className="py-20 bg-gray-50">
-      <div className="section-container">
-        {/* Visi & Misi */}
-        <div className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="section-title">Visi & Misi</h2>
-            <p className="section-subtitle">
-              Haluan dan matlamat pendidikan SK Taman Muhibbah
-            </p>
+    <section id="about" className="section bg-white">
+      <div className="container-x">
+        <SectionHeading eyebrow="Profil Sekolah" title="Visi, misi dan hala tuju" />
+
+        <div className="grid lg:grid-cols-5 gap-6">
+          <div className="lg:col-span-2 rounded-xl bg-primary text-white p-8">
+            <Eye size={28} className="text-amber-300" />
+            <h3 className="mt-4 text-xl font-bold">Visi</h3>
+            <p className="mt-3 text-lg leading-relaxed text-white/90">{vm.vision}</p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-            {/* Visi */}
-            <div className="card p-8">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                  <Eye className="text-purple-900" size={24} />
-                </div>
-                <h3 className="text-2xl font-bold text-purple-900">Visi</h3>
-              </div>
-              <p className="text-gray-700 text-lg leading-relaxed">
-                {visionMission.vision}
-              </p>
-            </div>
-
-            {/* Misi */}
-            <div className="card p-8">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
-                  <Target className="text-amber-600" size={24} />
-                </div>
-                <h3 className="text-2xl font-bold text-purple-900">Misi</h3>
-              </div>
-              <ul className="space-y-3">
-                {visionMission.mission.map((item, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <CheckCircle2
-                      className="text-amber-500 flex-shrink-0 mt-1"
-                      size={20}
-                    />
-                    <span className="text-gray-700">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Objektif */}
-          <div className="mt-8 max-w-4xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-md p-8">
-              <h3 className="text-2xl font-bold text-purple-900 mb-6 text-center">
-                Objektif Strategik
-              </h3>
-              <div className="grid sm:grid-cols-2 gap-4">
-                {visionMission.objectives.map((objective, index) => (
-                  <div
-                    key={index}
-                    className="flex items-start gap-3 p-4 bg-purple-50 rounded-xl"
-                  >
-                    <div className="w-8 h-8 bg-purple-900 text-white rounded-lg flex items-center justify-center font-bold flex-shrink-0">
-                      {index + 1}
-                    </div>
-                    <p className="text-gray-700">{objective}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="lg:col-span-3 rounded-xl border border-line p-8">
+            <Target size={28} className="text-accent" />
+            <h3 className="mt-4 text-xl font-bold">Misi</h3>
+            <ul className="mt-4 space-y-3">
+              {(vm.mission || []).map((m, i) => (
+                <li key={i} className="flex gap-3">
+                  <Check size={18} className="mt-0.5 shrink-0 text-success" />
+                  <span className="text-muted">{m}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* Pentadbiran */}
-        <div>
-          <div className="text-center mb-12">
-            <h2 className="section-title">Pentadbiran Sekolah</h2>
-            <p className="section-subtitle">
-              Kepimpinan dan pengurusan SK Taman Muhibbah
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-            {administration.map((admin) => (
-              <div key={admin.id} className="card text-center group">
-                <div className="p-6">
-                  <div className="relative mb-4 mx-auto w-32 h-32">
-                    <div className="absolute inset-0 bg-gradient-to-br from-purple-500 to-amber-500 rounded-2xl blur-lg opacity-50 group-hover:opacity-75 transition-opacity"></div>
-                    <img
-                      src={admin.image}
-                      alt={admin.name}
-                      className="relative w-full h-full object-cover rounded-2xl border-4 border-white shadow-lg"
-                    />
-                  </div>
-                  <h3 className="font-bold text-lg text-purple-900 mb-1">
-                    {admin.name}
-                  </h3>
-                  <p className="text-sm text-amber-600 font-medium">
-                    {admin.position}
-                  </p>
-                </div>
+        {vm.objectives?.length > 0 && (
+          <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {vm.objectives.map((o, i) => (
+              <div key={i} className="rounded-xl bg-surface p-5">
+                <span className="font-display text-2xl font-bold text-primary/30">0{i + 1}</span>
+                <p className="mt-2 text-sm text-ink">{o}</p>
               </div>
             ))}
           </div>
-        </div>
+        )}
+
+        {staff.length > 0 && (
+          <div className="mt-20">
+            <SectionHeading eyebrow="Kepimpinan" title="Pentadbiran sekolah" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              {staff.map((s) => {
+                const img = safeHttpUrl(s.image_url);
+                return (
+                  <div key={s.id} className="text-center">
+                    <div className="aspect-square rounded-xl overflow-hidden bg-primary-tint">
+                      {img ? (
+                        <img src={img} alt={s.name} loading="lazy" className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center font-display text-3xl font-bold text-primary/40">
+                          {s.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="mt-3 font-semibold text-ink text-[15px]">{s.name}</h3>
+                    <p className="text-sm text-muted">{s.position}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

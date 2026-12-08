@@ -1,151 +1,80 @@
-import { Mail, Phone, MapPin, Facebook, Heart } from 'lucide-react';
-import { schoolInfo } from '../data/sampleData';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Facebook, Lock } from 'lucide-react';
+import { useSite } from '../lib/data';
+import { safeHttpUrl, scrollToId } from '../lib/format';
+import Logo from './Logo';
+
+const links = [
+  { label: 'Profil Sekolah', id: 'about' },
+  { label: 'Berita', id: 'news' },
+  { label: 'Aktiviti', id: 'activities' },
+  { label: 'Galeri', id: 'gallery' },
+  { label: 'Takwim', id: 'calendar' },
+  { label: 'Hubungi', id: 'contact' },
+];
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
+  const { profil } = useSite();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const fb = safeHttpUrl(profil.facebook);
 
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 80;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - offset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth',
-      });
-    }
+  const go = (id) => {
+    if (location.pathname !== '/') {
+      navigate('/');
+      setTimeout(() => scrollToId(id), 120);
+    } else scrollToId(id);
   };
 
-  const quickLinks = [
-    { label: 'Profil Sekolah', id: 'about' },
-    { label: 'Berita', id: 'news' },
-    { label: 'Aktiviti', id: 'activities' },
-    { label: 'Galeri', id: 'gallery' },
-    { label: 'Takwim', id: 'calendar' },
-    { label: 'Hubungi Kami', id: 'contact' },
-  ];
-
   return (
-    <footer className="bg-gradient-to-br from-purple-900 to-purple-800 text-white">
-      <div className="section-container py-16">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          {/* School Info */}
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center font-bold text-xl text-purple-900">
-                SK
-              </div>
-              <div>
-                <h3 className="font-bold text-lg">{schoolInfo.name}</h3>
-                <p className="text-purple-200 text-sm">{schoolInfo.code}</p>
-              </div>
+    <footer className="bg-ink text-white/80">
+      <div className="container-x py-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="lg:col-span-2">
+          <div className="flex items-center gap-3">
+            <Logo url={profil.logo_url} name={profil.name} size={44} light />
+            <div>
+              <p className="font-display font-bold text-white">{profil.name}</p>
+              <p className="text-xs">Kod sekolah {profil.code}</p>
             </div>
-            <p className="text-amber-400 font-semibold mb-4">
-              {schoolInfo.slogan}
-            </p>
-            <p className="text-purple-200 text-sm leading-relaxed">
-              Menyediakan pendidikan berkualiti untuk melahirkan generasi cemerlang dan
-              berakhlak mulia.
-            </p>
           </div>
-
-          {/* Quick Links */}
-          <div>
-            <h3 className="font-bold text-lg mb-4">Pautan Pantas</h3>
-            <ul className="space-y-2">
-              {quickLinks.map((link) => (
-                <li key={link.id}>
-                  <button
-                    onClick={() => scrollToSection(link.id)}
-                    className="text-purple-200 hover:text-amber-400 transition-colors text-sm"
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h3 className="font-bold text-lg mb-4">Hubungi Kami</h3>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <MapPin size={18} className="text-amber-400 flex-shrink-0 mt-1" />
-                <span className="text-purple-200 text-sm">{schoolInfo.address}</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone size={18} className="text-amber-400 flex-shrink-0" />
-                <span className="text-purple-200 text-sm">{schoolInfo.phone}</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail size={18} className="text-amber-400 flex-shrink-0" />
-                <span className="text-purple-200 text-sm">{schoolInfo.email}</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Social Media & Links */}
-          <div>
-            <h3 className="font-bold text-lg mb-4">Ikuti Kami</h3>
-            <a
-              href={schoolInfo.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-colors mb-6"
-            >
-              <Facebook size={20} />
-              <span className="text-sm">Facebook</span>
+          <p className="mt-4 text-sm max-w-sm">{profil.address}</p>
+          <p className="mt-2 text-sm">
+            {profil.phone} · {profil.email}
+          </p>
+          {fb && (
+            <a href={fb} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm text-white hover:text-amber-300">
+              <Facebook size={18} /> Facebook rasmi
             </a>
-
-            <div className="mt-6">
-              <h4 className="font-semibold mb-3 text-sm">Pautan Penting</h4>
-              <ul className="space-y-2">
-                <li>
-                  <a
-                    href="https://www.moe.gov.my"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-purple-200 hover:text-amber-400 transition-colors text-sm"
-                  >
-                    Kementerian Pendidikan Malaysia
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://www.jpnjohor.gov.my"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-purple-200 hover:text-amber-400 transition-colors text-sm"
-                  >
-                    JPN Johor
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#"
-                    className="text-purple-200 hover:text-amber-400 transition-colors text-sm"
-                  >
-                    PPD Kulai
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
+          )}
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-purple-700 pt-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-purple-200 text-sm text-center md:text-left">
-              © {currentYear} {schoolInfo.name}. Hak Cipta Terpelihara.
-            </p>
-            <p className="text-purple-200 text-sm flex items-center gap-2">
-              Dibina dengan <Heart size={16} className="text-red-400 fill-red-400" /> untuk
-              pendidikan berkualiti
-            </p>
-          </div>
+        <div>
+          <p className="font-semibold text-white mb-3">Pautan pantas</p>
+          <ul className="space-y-2 text-sm">
+            {links.map((l) => (
+              <li key={l.id}>
+                <button onClick={() => go(l.id)} className="hover:text-white">{l.label}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <p className="font-semibold text-white mb-3">Pautan rasmi</p>
+          <ul className="space-y-2 text-sm">
+            <li><a href="https://www.moe.gov.my" target="_blank" rel="noopener noreferrer" className="hover:text-white">Kementerian Pendidikan Malaysia</a></li>
+            <li><a href="https://jpnjohor.moe.gov.my" target="_blank" rel="noopener noreferrer" className="hover:text-white">JPN Johor</a></li>
+            <li><span>{profil.ppd}</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="container-x py-5 flex flex-col sm:flex-row gap-3 justify-between items-center text-xs">
+          <p>© {new Date().getFullYear()} {profil.name}. {profil.slogan}.</p>
+          <Link to="/admin" className="inline-flex items-center gap-1.5 hover:text-white">
+            <Lock size={12} /> Log masuk staf
+          </Link>
         </div>
       </div>
     </footer>

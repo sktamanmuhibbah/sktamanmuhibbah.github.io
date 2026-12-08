@@ -1,166 +1,124 @@
-import { useState } from 'react';
-import { X, ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react';
-import { gallery } from '../data/sampleData';
+import { useEffect, useState } from 'react';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { usePublishedList } from '../lib/data';
+import { safeHttpUrl } from '../lib/format';
+import SectionHeading from './SectionHeading';
 
 const Gallery = () => {
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState('Semua');
+  const { rows, loading } = usePublishedList('gallery', { order: 'sort_order', ascending: true, limit: 100 });
+  const [cat, setCat] = useState('Semua');
+  const [idx, setIdx] = useState(null);
+  const [showAll, setShowAll] = useState(false);
 
-  const categories = ['Semua', ...new Set(gallery.map((item) => item.category))];
+  const categories = ['Semua', ...new Set(rows.map((r) => r.category))];
+  const filtered = cat === 'Semua' ? rows : rows.filter((r) => r.category === cat);
+  const visible = showAll ? filtered : filtered.slice(0, 8);
+  const current = idx !== null ? filtered[idx] : null;
 
-  const filteredGallery =
-    selectedCategory === 'Semua'
-      ? gallery
-      : gallery.filter((item) => item.category === selectedCategory);
-
-  const openLightbox = (image) => {
-    setSelectedImage(image);
+  useEffect(() => {
+    if (idx === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setIdx(null);
+      if (e.key === 'ArrowRight') setIdx((i) => (i + 1) % filtered.length);
+      if (e.key === 'ArrowLeft') setIdx((i) => (i - 1 + filtered.length) % filtered.length);
+    };
     document.body.style.overflow = 'hidden';
-  };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [idx, filtered.length]);
 
-  const closeLightbox = () => {
-    setSelectedImage(null);
-    document.body.style.overflow = 'unset';
-  };
-
-  const navigateImage = (direction) => {
-    const currentIndex = filteredGallery.findIndex(
-      (item) => item.id === selectedImage.id
-    );
-    let newIndex;
-
-    if (direction === 'next') {
-      newIndex = (currentIndex + 1) % filteredGallery.length;
-    } else {
-      newIndex =
-        currentIndex === 0 ? filteredGallery.length - 1 : currentIndex - 1;
-    }
-
-    setSelectedImage(filteredGallery[newIndex]);
-  };
+  if (!loading && rows.length === 0) return null;
 
   return (
-    <section id="gallery" className="py-20 bg-white">
-      <div className="section-container">
-        <div className="text-center mb-12">
-          <h2 className="section-title">Galeri</h2>
-          <p className="section-subtitle">
-            Koleksi gambar aktiviti dan kejayaan sekolah
-          </p>
-        </div>
+    <section id="gallery" className="section bg-surface">
+      <div className="container-x">
+        <SectionHeading eyebrow="Galeri" title="Detik di sekolah" />
 
-        {/* Category Filter */}
-        <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {categories.map((category) => (
+        {categories.length > 2 && (
+          <div className="flex flex-wrap gap-2 mb-8" role="tablist">
+            {categories.map((c) => (
+              <button
+                key={c}
+                role="tab"
+                aria-selected={cat === c}
+                onClick={() => {
+                  setCat(c);
+                  setShowAll(false);
+                }}
+                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                  cat === c ? 'bg-primary text-white border-primary' : 'bg-white text-muted border-line hover:border-primary'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+          {visible.map((g, i) => (
             <button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
-              className={`px-6 py-2 rounded-xl font-semibold transition-all duration-300 ${
-                selectedCategory === category
-                  ? 'bg-purple-900 text-white shadow-lg scale-105'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              key={g.id}
+              onClick={() => setIdx(i)}
+              className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-primary-tint"
+              aria-label={`Buka gambar: ${g.title}`}
             >
-              {category}
+              <img src={safeHttpUrl(g.image_url)} alt={g.image_alt || g.title} loading="lazy" className="w-full h-full object-cover" />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 text-left text-white text-xs md:text-sm font-medium opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                {g.title}
+              </span>
             </button>
           ))}
         </div>
 
-        {/* Gallery Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
-          {filteredGallery.map((item) => (
-            <div
-              key={item.id}
-              className="relative group cursor-pointer overflow-hidden rounded-2xl aspect-square"
-              onClick={() => openLightbox(item)}
-            >
-              <img
-                src={item.image}
-                alt={item.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
-                <span className="text-xs font-semibold text-amber-400 mb-1">
-                  {item.category}
-                </span>
-                <h3 className="text-white font-bold text-sm">{item.title}</h3>
-                <div className="absolute top-4 right-4">
-                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
-                    <ZoomIn size={20} className="text-white" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* View All Button */}
-        <div className="text-center mt-12">
-          <button className="btn-primary">Lihat Semua Galeri</button>
-        </div>
+        {filtered.length > 8 && (
+          <div className="mt-8 text-center">
+            <button onClick={() => setShowAll((v) => !v)} className="btn-secondary">
+              {showAll ? 'Tunjuk kurang' : `Lihat semua (${filtered.length})`}
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Lightbox Modal */}
-      {selectedImage && (
-        <div
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4"
-          onClick={closeLightbox}
-        >
-          {/* Close Button */}
-          <button
-            onClick={closeLightbox}
-            className="absolute top-4 right-4 w-12 h-12 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center transition-colors z-10"
-            aria-label="Close"
-          >
-            <X size={24} className="text-white" />
+      {current && (
+        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setIdx(null)} role="dialog" aria-modal="true">
+          <button className="absolute top-4 right-4 p-3 rounded-full bg-white/10 text-white" aria-label="Tutup" onClick={() => setIdx(null)}>
+            <X size={22} />
           </button>
-
-          {/* Navigation Buttons */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              navigateImage('prev');
-            }}
-            className="absolute left-4 w-12 h-12 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center transition-colors z-10"
-            aria-label="Previous"
-          >
-            <ChevronLeft size={24} className="text-white" />
-          </button>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              navigateImage('next');
-            }}
-            className="absolute right-4 w-12 h-12 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center transition-colors z-10"
-            aria-label="Next"
-          >
-            <ChevronRight size={24} className="text-white" />
-          </button>
-
-          {/* Image Container */}
-          <div
-            className="max-w-6xl max-h-[90vh] relative"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={selectedImage.image}
-              alt={selectedImage.title}
-              className="max-w-full max-h-[90vh] object-contain rounded-lg"
-            />
-
-            {/* Image Info */}
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 rounded-b-lg">
-              <span className="text-xs font-semibold text-amber-400 mb-1 block">
-                {selectedImage.category}
-              </span>
-              <h3 className="text-white font-bold text-lg">
-                {selectedImage.title}
-              </h3>
-            </div>
-          </div>
+          {filtered.length > 1 && (
+            <>
+              <button
+                className="absolute left-2 md:left-6 p-3 rounded-full bg-white/10 text-white"
+                aria-label="Sebelum"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIdx((i) => (i - 1 + filtered.length) % filtered.length);
+                }}
+              >
+                <ChevronLeft size={24} />
+              </button>
+              <button
+                className="absolute right-2 md:right-6 p-3 rounded-full bg-white/10 text-white"
+                aria-label="Seterusnya"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIdx((i) => (i + 1) % filtered.length);
+                }}
+              >
+                <ChevronRight size={24} />
+              </button>
+            </>
+          )}
+          <figure className="max-w-5xl" onClick={(e) => e.stopPropagation()}>
+            <img src={safeHttpUrl(current.image_url)} alt={current.image_alt || current.title} className="max-h-[80vh] w-auto mx-auto rounded-lg" />
+            <figcaption className="mt-3 text-center text-white/90 text-sm">
+              <span className="text-amber-300 mr-2">{current.category}</span>
+              {current.title}
+            </figcaption>
+          </figure>
         </div>
       )}
     </section>
