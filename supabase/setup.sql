@@ -331,7 +331,7 @@ declare
     'logo_url','',
     'hero_image_url','',
     'map_embed_url','',
-    'intro','Sekolah kebangsaan di Senai, Johor yang komited melahirkan murid cemerlang, berakhlak mulia dan berdaya saing.'
+    'intro','Sekolah kebangsaan di Kulai, Johor yang komited melahirkan murid cemerlang, berakhlak mulia dan berdaya saing.'
   );
   v_vm jsonb := jsonb_build_object(
     'vision','Melahirkan murid yang cemerlang, berakhlak mulia dan berdaya saing tinggi.',

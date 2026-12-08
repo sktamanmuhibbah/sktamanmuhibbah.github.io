@@ -42,10 +42,10 @@ Ini supaya orang luar tak boleh daftar sendiri.
 
 ### 3b. Alamat website
 **Authentication → URL Configuration**:
-- **Site URL:** `https://cikgufikri23.github.io/sk-taman-muhibbah/`
+- **Site URL:** `https://sktamanmuhibbah.github.io/`
 - **Redirect URLs:** tambah dua alamat:
-  - `https://cikgufikri23.github.io/sk-taman-muhibbah/`
-  - `http://localhost:5173/sk-taman-muhibbah/`
+  - `https://sktamanmuhibbah.github.io/`
+  - `http://localhost:5173/`
 
 Kemudian Save.
 
@@ -78,7 +78,7 @@ VITE_SUPABASE_URL=https://kmrqmpxdaahrsdomwxwt.supabase.co
 VITE_SUPABASE_ANON_KEY=(tampal publishable key di sini)
 ```
 
-3. Terminal: `npm run dev`. Buka alamat yang keluar, contoh `http://localhost:5173/sk-taman-muhibbah/`.
+3. Terminal: `npm run dev`. Buka alamat yang keluar, contoh `http://localhost:5173/`.
 4. Skrol ke bawah sekali, kemudian tekan **Log masuk staf**.
 
 Fail `.env` tak akan naik ke GitHub (sudah disekat dalam `.gitignore`).
@@ -101,7 +101,7 @@ git push
 ```
 
 4. Buka repo di GitHub, kemudian tab **Actions**. Tunggu "Deploy SKTM Website" bertukar hijau (±2 minit).
-5. Buka https://cikgufikri23.github.io/sk-taman-muhibbah/ dan tekan Ctrl+Shift+R.
+5. Buka https://sktamanmuhibbah.github.io/ dan tekan Ctrl+Shift+R.
 
 GitHub Secrets (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) sudah ada dalam repo, jadi tak perlu ubah apa-apa.
 
@@ -110,7 +110,7 @@ GitHub Secrets (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) sudah ada dalam r
 ## LANGKAH 6 — Isi kandungan sebenar
 
 Pergi ke website → **Log masuk staf** (bawah sekali) atau terus ke
-`https://cikgufikri23.github.io/sk-taman-muhibbah/#/admin`
+`https://sktamanmuhibbah.github.io/#/admin`
 
 Isi mengikut turutan ini:
 1. **Profil Sekolah → Maklumat sekolah:** muat naik logo dan gambar banner (gambar bangunan sekolah), semak telefon dan e-mel, dan pastikan pautan Facebook betul.

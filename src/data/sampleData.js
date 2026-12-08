@@ -23,7 +23,7 @@ export const fallbackProfile = {
   hero_video_url: '',
   map_embed_url: '',
   intro:
-    'Sekolah kebangsaan di Senai, Johor yang komited melahirkan murid cemerlang, berakhlak mulia dan berdaya saing.',
+    'Sekolah kebangsaan di Kulai, Johor yang komited melahirkan murid cemerlang, berakhlak mulia dan berdaya saing.',
 };
 
 export const fallbackVisiMisi = {
