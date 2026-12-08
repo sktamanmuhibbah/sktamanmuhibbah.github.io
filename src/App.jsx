@@ -13,6 +13,7 @@ import SchoolCalendar from './components/SchoolCalendar';
 import FacebookFeed from './components/FacebookFeed';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import ScrollFx from './components/ScrollFx';
 
 // Panel admin dimuat berasingan supaya laman awam kekal ringan
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -20,6 +21,7 @@ const NewsDetail = lazy(() => import('./components/NewsDetail'));
 
 const PublicLayout = () => (
   <SiteDataProvider>
+    <ScrollFx />
     <Header />
     <Outlet />
     <Footer />

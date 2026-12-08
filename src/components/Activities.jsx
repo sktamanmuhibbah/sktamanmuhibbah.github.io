@@ -24,7 +24,7 @@ const Activities = () => {
             )
           }
         />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" data-fx="stagger">
           {list.map((a) => (
             <article key={a.id} className="card">
               <ImageBox src={a.image_url} alt={a.image_alt || a.title} />

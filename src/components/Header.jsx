@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSite } from '../lib/data';
 import { scrollToId } from '../lib/format';
@@ -77,21 +78,34 @@ const Header = () => {
         </button>
       </div>
 
+      <AnimatePresence>
       {open && (
-        <nav className="lg:hidden border-t border-line bg-white" aria-label="Navigasi mudah alih">
+        <motion.nav
+          key="mnav"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:hidden overflow-hidden border-t border-line bg-white"
+          aria-label="Navigasi mudah alih"
+        >
           <div className="container-x py-2">
-            {navItems.map((item) => (
-              <button
+            {navItems.map((item, i) => (
+              <motion.button
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.04 * i }}
                 key={item.id}
                 onClick={() => go(item.id)}
                 className="block w-full text-left px-3 py-3 rounded-lg text-ink font-medium hover:bg-primary-tint"
               >
                 {item.label}
-              </button>
+              </motion.button>
             ))}
           </div>
-        </nav>
+        </motion.nav>
       )}
+      </AnimatePresence>
     </header>
   );
 };

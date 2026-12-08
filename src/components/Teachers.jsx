@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { usePublishedList } from '../lib/data';
 import { safeHttpUrl } from '../lib/format';
 import SectionHeading from './SectionHeading';
@@ -51,14 +52,23 @@ function LeaderCard({ person, featured }) {
 // Kad guru: foto, nama dan jawatan
 function TeacherCard({ person }) {
   return (
-    <article className="group text-center">
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 24, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
+      viewport={{ once: true, margin: '0px 0px -60px 0px' }}
+      transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+      whileHover={{ y: -6 }}
+      className="group text-center"
+    >
       <div className="relative mx-auto aspect-square overflow-hidden rounded-2xl ring-1 ring-line bg-white shadow-sm transition-shadow duration-300 group-hover:shadow-lg group-hover:ring-primary/30">
         <Photo person={person} />
         <div className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
       </div>
       <h3 className="mt-3 text-[15px] font-semibold leading-snug text-ink">{person.name}</h3>
       <p className="text-sm text-muted">{person.position}</p>
-    </article>
+    </motion.article>
   );
 }
 
@@ -87,7 +97,7 @@ const Teachers = () => {
         <SectionHeading eyebrow="Warga Sekolah" title="Barisan guru dan staf" />
 
         {leaders.length > 0 && (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-fx="stagger">
             {leaders.map((p, i) => (
               <LeaderCard key={p.id} person={p} featured={i === 0 && leaders.length % 2 === 1} />
             ))}
@@ -104,20 +114,31 @@ const Teachers = () => {
                     role="tab"
                     aria-selected={tab === t}
                     onClick={() => setTab(t)}
-                    className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                      tab === t ? 'bg-primary text-white' : 'bg-white text-ink ring-1 ring-line hover:ring-primary/40'
+                    className={`relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                      tab === t ? 'text-white' : 'bg-white text-ink ring-1 ring-line hover:ring-primary/40'
                     }`}
                   >
-                    {t}
+                    {tab === t && (
+                      <motion.span
+                        layoutId="teacher-tab"
+                        className="absolute inset-0 rounded-full bg-primary"
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                    <span className="relative">{t}</span>
                   </button>
                 ))}
               </div>
             )}
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 lg:grid-cols-5">
-              {shown.map((p) => (
-                <TeacherCard key={p.id} person={p} />
-              ))}
-            </div>
+            <LayoutGroup>
+              <motion.div layout className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 lg:grid-cols-5">
+                <AnimatePresence mode="popLayout">
+                  {shown.map((p) => (
+                    <TeacherCard key={p.id} person={p} />
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            </LayoutGroup>
           </div>
         )}
       </div>

@@ -61,7 +61,7 @@ const Contact = () => {
       <div className="container-x">
         <SectionHeading eyebrow="Hubungi" title="Hubungi kami" sub="Ada pertanyaan? Hantar mesej atau hubungi pejabat sekolah pada waktu operasi." />
 
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid lg:grid-cols-2 gap-8" data-fx="stagger">
           <div className="space-y-6">
             <ul className="grid sm:grid-cols-2 gap-4">
               {info.map(({ icon: Icon, label, value, href }) => (

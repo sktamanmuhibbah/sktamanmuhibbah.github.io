@@ -3,6 +3,7 @@ import { ArrowRight, Megaphone } from 'lucide-react';
 import { useSite, usePublishedList } from '../lib/data';
 import { safeHttpUrl, scrollToId } from '../lib/format';
 import { Link } from 'react-router-dom';
+import SplitWords from './SplitWords';
 
 const Hero = () => {
   const { profil } = useSite();
@@ -40,6 +41,7 @@ const Hero = () => {
       <div className="relative min-h-[70vh] flex items-end md:items-center overflow-hidden bg-primary">
         {hasMedia ? (
           <>
+            <div className="absolute inset-x-0 -top-[10%] h-[120%]" data-fx="parallax">
             {heroImg && <img src={heroImg} alt="" className="absolute inset-0 w-full h-full object-cover" fetchpriority="high" />}
             {showVideo && (
               <video
@@ -56,6 +58,7 @@ const Hero = () => {
                 onError={() => setVideoOk(false)}
               />
             )}
+            </div>
             <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#1F1A2E]/85 via-[#1F1A2E]/55 to-[#1F1A2E]/20" />
           </>
         ) : (
@@ -69,15 +72,15 @@ const Hero = () => {
         )}
 
         <div className="relative container-x w-full py-16 md:py-24">
-          <div className="max-w-2xl text-white reveal">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-5">
+          <div className="max-w-2xl text-white">
+            <p data-fx="hero-fade" className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-5">
               {profil.code}
             </p>
-            <h1 className="text-[34px] leading-[1.1] md:text-6xl font-bold">
-              Selamat datang ke {profil.name}
+            <h1 className="text-[34px] leading-[1.1] md:text-6xl font-bold" data-fx="hero-words">
+              <SplitWords text={`Selamat datang ke ${profil.name}`} />
             </h1>
-            <p className="mt-5 text-base md:text-lg text-white/85 max-w-xl">{profil.intro}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p data-fx="hero-fade" className="mt-5 text-base md:text-lg text-white/85 max-w-xl">{profil.intro}</p>
+            <div data-fx="hero-fade" className="mt-8 flex flex-wrap gap-3">
               <button onClick={() => scrollToId('news')} className="btn bg-white text-primary hover:bg-primary-tint">
                 Berita terkini <ArrowRight size={18} />
               </button>

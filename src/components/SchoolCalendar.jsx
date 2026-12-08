@@ -30,7 +30,7 @@ const SchoolCalendar = () => {
     <section id="calendar" className="section bg-white">
       <div className="container-x">
         <SectionHeading eyebrow="Takwim" title="Acara akan datang" sub={`Takwim persekolahan ${year}. Tarikh boleh berubah mengikut makluman rasmi.`} />
-        <ul className="grid md:grid-cols-2 gap-4">
+        <ul className="grid md:grid-cols-2 gap-4" data-fx="stagger">
           {list.map((e) => {
             const { day, month } = dayMonth(e.start_date);
             return (

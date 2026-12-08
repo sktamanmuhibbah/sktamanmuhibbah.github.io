@@ -37,7 +37,7 @@ const Stats = () => {
   return (
     <section id="stats" className="bg-surface border-y border-line">
       <div className="container-x py-12">
-        <div className="grid grid-cols-3 gap-4 md:gap-8">
+        <div className="grid grid-cols-3 gap-4 md:gap-8" data-fx="stagger">
           {items.map(({ label, value, icon: Icon }) => (
             <div key={label} className="flex flex-col md:flex-row items-center md:items-start gap-3 text-center md:text-left">
               <div className="hidden md:flex w-12 h-12 rounded-xl bg-white border border-line items-center justify-center">

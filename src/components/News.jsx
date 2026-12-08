@@ -26,7 +26,7 @@ const News = () => {
             )
           }
         />
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" data-fx="stagger">
           {loading
             ? [0, 1, 2].map((i) => <div key={i} className="card h-80 animate-pulse bg-white" />)
             : list.map((n) => (
