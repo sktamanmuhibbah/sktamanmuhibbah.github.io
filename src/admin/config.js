@@ -140,7 +140,7 @@ export const STAFF = {
   folder: 'staff',
   order: { column: 'sort_order', ascending: true },
   statusField: 'published',
-  image: { alt: false, aspect: 'aspect-square', label: 'Gambar (segi empat sama)' },
+  image: { alt: false, aspect: 'aspect-[3/4]', label: 'Gambar potret (menegak, separas bahu)' },
   fields: [
     { name: 'name', label: 'Nama penuh', required: true, max: 120, full: true },
     { name: 'position', label: 'Jawatan / subjek', required: true, max: 120, placeholder: 'contoh: Guru Besar, Guru Bahasa Melayu' },
