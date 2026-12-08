@@ -4,6 +4,7 @@ import { SiteDataProvider } from './lib/data';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
+import Teachers from './components/Teachers';
 import Stats from './components/Stats';
 import News from './components/News';
 import Activities from './components/Activities';
@@ -30,6 +31,7 @@ const Home = () => (
     <Hero />
     <Stats />
     <About />
+    <Teachers />
     <News />
     <Activities />
     <Gallery />

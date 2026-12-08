@@ -127,6 +127,14 @@ create table if not exists public.staff (
   created_at timestamptz not null default now()
 );
 
+-- Kumpulan guru/staf (ditambah Fasa 2.1)
+alter table public.staff add column if not exists category text not null default 'Guru';
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'staff_category_check') then
+    alter table public.staff add constraint staff_category_check check (category in ('Pentadbir','Guru','Staf Sokongan'));
+  end if;
+end $$;
+
 create table if not exists public.news (
   id bigint generated always as identity primary key,
   slug text not null unique,
@@ -236,6 +244,17 @@ alter table public.activities enable row level security;
 alter table public.gallery enable row level security;
 alter table public.calendar_events enable row level security;
 alter table public.contact_messages enable row level security;
+
+-- Kebenaran asas jadual (skrip lama mungkin pernah revoke). RLS di bawah tetap mengawal baris.
+grant usage on schema public to anon, authenticated;
+grant select on public.site_content, public.staff, public.news, public.activities,
+  public.gallery, public.calendar_events to anon, authenticated;
+grant select, update, delete on public.profiles to authenticated;
+grant insert, update, delete on public.site_content, public.staff, public.news,
+  public.activities, public.gallery, public.calendar_events to authenticated;
+grant insert on public.contact_messages to anon, authenticated;
+grant select, update, delete on public.contact_messages to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
 
 -- profiles
 create policy "profiles baca" on public.profiles for select

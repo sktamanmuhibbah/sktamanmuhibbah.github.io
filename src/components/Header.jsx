@@ -8,6 +8,7 @@ import Logo from './Logo';
 const navItems = [
   { label: 'Utama', id: 'hero' },
   { label: 'Profil', id: 'about' },
+  { label: 'Guru', id: 'teachers' },
   { label: 'Berita', id: 'news' },
   { label: 'Aktiviti', id: 'activities' },
   { label: 'Galeri', id: 'gallery' },

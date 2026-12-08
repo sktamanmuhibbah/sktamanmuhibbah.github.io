@@ -135,19 +135,27 @@ export const CALENDAR = {
 
 export const STAFF = {
   table: 'staff',
-  title: 'Pentadbir',
-  singular: 'pentadbir',
+  title: 'Guru & Staf',
+  singular: 'guru/staf',
   folder: 'staff',
   order: { column: 'sort_order', ascending: true },
   statusField: 'published',
   image: { alt: false, aspect: 'aspect-square', label: 'Gambar (segi empat sama)' },
   fields: [
     { name: 'name', label: 'Nama penuh', required: true, max: 120, full: true },
-    { name: 'position', label: 'Jawatan', required: true, max: 120, placeholder: 'contoh: Guru Besar' },
-    { name: 'sort_order', label: 'Susunan', type: 'number', help: '1 = paling kiri.' },
+    { name: 'position', label: 'Jawatan / subjek', required: true, max: 120, placeholder: 'contoh: Guru Besar, Guru Bahasa Melayu' },
+    {
+      name: 'category',
+      label: 'Kumpulan',
+      type: 'select',
+      required: true,
+      options: ['Pentadbir', 'Guru', 'Staf Sokongan'],
+      help: 'Pentadbir dipaparkan lebih besar di bahagian atas.',
+    },
+    { name: 'sort_order', label: 'Susunan', type: 'number', help: '1 = paling awal dalam kumpulan.' },
     { name: 'published', label: 'Paparkan di laman', type: 'checkbox' },
   ],
-  defaults: () => ({ sort_order: 1, published: true }),
+  defaults: () => ({ sort_order: 1, published: true, category: 'Guru' }),
   listTitle: (r) => r.name,
-  listMeta: (r) => r.position,
+  listMeta: (r) => `${r.category || 'Guru'} · ${r.position}`,
 };

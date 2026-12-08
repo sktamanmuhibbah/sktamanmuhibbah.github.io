@@ -1,15 +1,9 @@
 import { Eye, Target, Check } from 'lucide-react';
-import { useSite, usePublishedList } from '../lib/data';
-import { safeHttpUrl } from '../lib/format';
+import { useSite } from '../lib/data';
 import SectionHeading from './SectionHeading';
 
 const About = () => {
   const { visi_misi: vm } = useSite();
-  const { rows: staff } = usePublishedList('staff', {
-    order: 'sort_order',
-    ascending: true,
-    statusField: 'published',
-  });
 
   return (
     <section id="about" className="section bg-white">
@@ -48,31 +42,6 @@ const About = () => {
           </div>
         )}
 
-        {staff.length > 0 && (
-          <div className="mt-20">
-            <SectionHeading eyebrow="Kepimpinan" title="Pentadbiran sekolah" />
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-              {staff.map((s) => {
-                const img = safeHttpUrl(s.image_url);
-                return (
-                  <div key={s.id} className="text-center">
-                    <div className="aspect-square rounded-xl overflow-hidden bg-primary-tint">
-                      {img ? (
-                        <img src={img} alt={s.name} loading="lazy" className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center font-display text-3xl font-bold text-primary/40">
-                          {s.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
-                        </div>
-                      )}
-                    </div>
-                    <h3 className="mt-3 font-semibold text-ink text-[15px]">{s.name}</h3>
-                    <p className="text-sm text-muted">{s.position}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

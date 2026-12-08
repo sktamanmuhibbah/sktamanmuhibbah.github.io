@@ -20,6 +20,7 @@ export const fallbackProfile = {
   facebook: 'https://www.facebook.com/sktamanmuhibbah',
   logo_url: '',
   hero_image_url: '',
+  hero_video_url: '',
   map_embed_url: '',
   intro:
     'Sekolah kebangsaan di Senai, Johor yang komited melahirkan murid cemerlang, berakhlak mulia dan berdaya saing.',

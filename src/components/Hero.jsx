@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ArrowRight, Megaphone } from 'lucide-react';
 import { useSite, usePublishedList } from '../lib/data';
 import { safeHttpUrl, scrollToId } from '../lib/format';
@@ -6,6 +7,26 @@ import { Link } from 'react-router-dom';
 const Hero = () => {
   const { profil } = useSite();
   const heroImg = safeHttpUrl(profil.hero_image_url);
+  // Video latar: pautan dari panel admin, atau fail video/hero.mp4 dalam projek
+  const videoSrc = safeHttpUrl(profil.hero_video_url) || `${import.meta.env.BASE_URL}video/hero.mp4`;
+  const [videoOk, setVideoOk] = useState(true);
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    setReduceMotion(mq.matches);
+    const on = (e) => setReduceMotion(e.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+
+  useEffect(() => {
+    setVideoOk(true);
+  }, [videoSrc]);
+
+  const showVideo = videoOk && !reduceMotion;
+  const hasMedia = showVideo || heroImg;
   const { rows: pinned } = usePublishedList('news', {
     order: 'date',
     limit: 1,
@@ -16,9 +37,24 @@ const Hero = () => {
   return (
     <section id="hero" className="relative pt-16">
       <div className="relative min-h-[70vh] flex items-end md:items-center overflow-hidden bg-primary">
-        {heroImg ? (
+        {hasMedia ? (
           <>
-            <img src={heroImg} alt="" className="absolute inset-0 w-full h-full object-cover" fetchpriority="high" />
+            {heroImg && <img src={heroImg} alt="" className="absolute inset-0 w-full h-full object-cover" fetchpriority="high" />}
+            {showVideo && (
+              <video
+                key={videoSrc}
+                className="absolute inset-0 w-full h-full object-cover"
+                src={videoSrc}
+                poster={heroImg || undefined}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-hidden="true"
+                onError={() => setVideoOk(false)}
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#1F1A2E]/85 via-[#1F1A2E]/55 to-[#1F1A2E]/20" />
           </>
         ) : (

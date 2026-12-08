@@ -10,7 +10,7 @@ import { STAFF } from './config';
 const TABS = [
   { id: 'profil', label: 'Maklumat sekolah' },
   { id: 'visi_misi', label: 'Visi & misi' },
-  { id: 'pentadbir', label: 'Pentadbir' },
+  { id: 'pentadbir', label: 'Guru & staf' },
   { id: 'statistik', label: 'Statistik' },
 ];
 
@@ -68,6 +68,13 @@ function ProfilTab() {
     { name: 'operatingHours', label: 'Waktu pejabat' },
     { name: 'ppd', label: 'PPD' },
     { name: 'facebook', label: 'Pautan page Facebook', type: 'url', placeholder: 'https://www.facebook.com/...', help: 'Mesti page awam. Feed dipaparkan di laman utama.' },
+    {
+      name: 'hero_video_url',
+      label: 'Pautan video latar banner (MP4, pilihan)',
+      type: 'url',
+      full: true,
+      help: 'Video drone/sekolah yang bermain senyap di banner. Biarkan kosong untuk guna fail video/hero.mp4 dalam projek. Gambar banner di atas dijadikan paparan awal semasa video dimuat.',
+    },
     {
       name: 'map_embed_url',
       label: 'Pautan embed Google Maps',
