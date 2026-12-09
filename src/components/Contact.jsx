@@ -57,7 +57,7 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" className="section bg-white">
+    <section id="contact" className="section bg-gradient-to-b from-white to-lavender">
       <div className="container-x">
         <SectionHeading eyebrow="Hubungi" title="Hubungi kami" sub="Ada pertanyaan? Hantar mesej atau hubungi pejabat sekolah pada waktu operasi." />
 
@@ -65,11 +65,13 @@ const Contact = () => {
           <div className="space-y-6">
             <ul className="grid sm:grid-cols-2 gap-4">
               {info.map(({ icon: Icon, label, value, href }) => (
-                <li key={label} className="rounded-xl border border-line p-5">
-                  <Icon size={20} className="text-primary" />
-                  <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
+                <li key={label} className="rounded-[18px] bg-white/70 border border-line p-5">
+                  <span className="flex w-10 h-10 items-center justify-center rounded-xl bg-white text-royal shadow-soft">
+                    <Icon size={20} />
+                  </span>
+                  <p className="mt-3.5 text-xs font-semibold text-muted">{label}</p>
                   {href ? (
-                    <a href={href} className="mt-1 block text-sm text-ink hover:text-primary break-words">{value}</a>
+                    <a href={href} className="mt-1 block text-sm text-ink hover:text-royal break-words">{value}</a>
                   ) : (
                     <p className="mt-1 text-sm text-ink">{value}</p>
                   )}
@@ -81,28 +83,28 @@ const Contact = () => {
               <iframe
                 title="Peta lokasi sekolah"
                 src={mapUrl}
-                className="w-full h-72 rounded-xl border border-line"
+                className="w-full h-72 rounded-[18px] border border-line shadow-soft"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
             ) : (
-              <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="btn-secondary w-full">
+              <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="btn-outline w-full">
                 <MapPin size={18} /> Buka lokasi di Google Maps
               </a>
             )}
           </div>
 
-          <div className="rounded-xl bg-surface p-6 md:p-8">
+          <div className="rounded-3xl border border-line bg-white p-6 shadow-soft md:p-9">
             {status === 'sent' ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-12">
                 <CheckCircle2 size={48} className="text-success" />
-                <h3 className="mt-4 text-xl font-bold">Terima kasih</h3>
+                <h3 className="mt-4 text-2xl font-semibold">Terima kasih</h3>
                 <p className="mt-2 text-muted">Mesej anda telah diterima. Pihak sekolah akan menghubungi anda jika perlu.</p>
-                <button className="btn-secondary mt-6" onClick={() => setStatus('idle')}>Hantar mesej lain</button>
+                <button className="btn-outline mt-6" onClick={() => setStatus('idle')}>Hantar mesej lain</button>
               </div>
             ) : (
               <form onSubmit={onSubmit} className="space-y-4" noValidate={false}>
-                <h3 className="text-xl font-bold">Hantar mesej</h3>
+                <h3 className="text-2xl font-semibold">Hantar mesej</h3>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="c-name" className="label">Nama penuh</label>
@@ -130,7 +132,7 @@ const Contact = () => {
                   <label>Laman web<input name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={onChange} /></label>
                 </div>
                 {error && <p className="text-sm text-danger" role="alert">{error}</p>}
-                <button type="submit" className="btn-primary w-full" disabled={status === 'sending'}>
+                <button type="submit" className="btn-royal w-full disabled:opacity-50 disabled:hover:translate-y-0" disabled={status === 'sending'}>
                   <Send size={18} /> {status === 'sending' ? 'Menghantar…' : 'Hantar mesej'}
                 </button>
                 <p className="text-xs text-muted">Maklumat anda hanya digunakan untuk membalas pertanyaan ini.</p>

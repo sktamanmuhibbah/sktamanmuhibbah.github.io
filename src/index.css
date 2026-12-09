@@ -18,6 +18,32 @@
 }
 
 @layer components {
+  /* ---------- Redesign laman awam (ungu diraja + emas) ---------- */
+  .site h1, .site h2, .site h3 {
+    @apply font-serif;
+  }
+  .btn-pill {
+    @apply inline-flex items-center justify-center gap-2 min-h-[46px] px-[22px] rounded-full font-semibold text-[15px]
+           transition-[transform,background-color,box-shadow,color] duration-300 hover:-translate-y-0.5;
+  }
+  .btn-royal {
+    @apply btn-pill bg-royal text-white shadow-[0_8px_20px_-8px_rgba(59,15,122,.6)] hover:bg-royal-light;
+  }
+  .btn-gold {
+    @apply btn-pill bg-gold text-royal-deep hover:bg-[#D9B53A];
+  }
+  .btn-glass {
+    @apply btn-pill bg-white/10 text-white border border-white/50 backdrop-blur-sm hover:bg-white/20;
+  }
+  .btn-outline {
+    @apply btn-pill bg-white text-royal border border-line hover:border-royal;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full px-[11px] py-1 text-xs font-semibold;
+  }
+  .img-zoom {
+    @apply transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06];
+  }
   .container-x {
     @apply max-w-content mx-auto px-4 sm:px-6 lg:px-8;
   }
@@ -25,10 +51,14 @@
     @apply py-16 md:py-24;
   }
   .eyebrow {
-    @apply text-accent font-semibold text-sm tracking-wide uppercase mb-2;
+    @apply inline-flex items-center gap-2.5 text-gold-text font-semibold text-sm mb-3;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply w-7 h-[1.5px] bg-gold;
   }
   .section-title {
-    @apply text-[26px] md:text-4xl font-bold text-ink leading-tight;
+    @apply font-serif text-[28px] md:text-[42px] font-semibold text-ink leading-[1.1] tracking-[-0.01em];
   }
   .section-sub {
     @apply text-muted mt-3 max-w-2xl;
@@ -50,7 +80,8 @@
     @apply btn bg-danger text-white hover:bg-red-800;
   }
   .card {
-    @apply bg-white rounded-xl border border-line shadow-sm transition-shadow hover:shadow-md overflow-hidden;
+    @apply bg-white rounded-[20px] border border-line shadow-soft overflow-hidden
+           transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lift;
   }
   .input {
     @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink

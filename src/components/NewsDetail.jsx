@@ -39,15 +39,15 @@ const NewsDetail = () => {
     <main className="pt-16 min-h-[70vh] bg-white">
       <div className="container-x py-10 md:py-14">
         <div className="max-w-[720px] mx-auto">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+          <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-royal hover:underline">
             <ArrowLeft size={16} /> Kembali ke laman utama
           </Link>
 
-          {state === 'loading' && <div className="mt-8 h-64 rounded-xl bg-surface animate-pulse" />}
+          {state === 'loading' && <div className="mt-8 h-64 rounded-[20px] bg-mist animate-pulse" />}
 
           {state === 'missing' && (
             <div className="mt-10">
-              <h1 className="text-2xl font-bold">Berita tidak dijumpai</h1>
+              <h1 className="text-3xl font-semibold">Berita tidak dijumpai</h1>
               <p className="mt-2 text-muted">Berita ini mungkin telah dipadam atau belum diterbitkan.</p>
             </div>
           )}
@@ -55,13 +55,13 @@ const NewsDetail = () => {
           {state === 'ok' && item && (
             <article className="mt-8">
               <div className="flex items-center gap-2 text-sm">
-                <span className="badge bg-primary-tint text-primary">{item.category}</span>
+                <span className="chip bg-lavender text-royal">{item.category}</span>
                 <time className="text-muted" dateTime={item.date}>{formatDateLong(item.date)}</time>
               </div>
-              <h1 className="mt-4 text-3xl md:text-4xl font-bold leading-tight">{item.title}</h1>
+              <h1 className="mt-4 text-3xl md:text-[44px] font-semibold leading-[1.1] tracking-[-0.01em]">{item.title}</h1>
               {item.excerpt && <p className="mt-4 text-lg text-muted">{item.excerpt}</p>}
               {safeHttpUrl(item.image_url) && (
-                <img src={safeHttpUrl(item.image_url)} alt={item.image_alt || item.title} className="mt-8 w-full rounded-xl" />
+                <img src={safeHttpUrl(item.image_url)} alt={item.image_alt || item.title} className="mt-8 w-full rounded-[20px] shadow-soft" />
               )}
               {item.body && (
                 <div className="prose-sktm mt-8 text-ink text-[17px]">
