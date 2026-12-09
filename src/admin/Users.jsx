@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Send } from 'lucide-react';
 import { supabase } from '../supabase';
 import { useAuth } from './auth';
 import { PageHeader, useToast } from './ui';
@@ -26,20 +26,61 @@ export default function Users() {
     toast('Dikemas kini.');
   };
 
+  const [inv, setInv] = useState({ email: '', full_name: '', role: 'editor' });
+  const [sending, setSending] = useState(false);
+
+  // Jemputan melalui Edge Function "invite-user" (service_role kekal di pelayan Supabase)
+  const invite = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    const { data, error } = await supabase.functions.invoke('invite-user', { body: inv });
+    setSending(false);
+    if (error) {
+      let msg = 'Jemputan gagal. Pastikan fungsi invite-user sudah dipasang di Supabase.';
+      try {
+        const j = await error.context?.json();
+        if (j?.error) msg = j.error;
+      } catch {
+        /* abaikan */
+      }
+      return toast(msg, 'error');
+    }
+    toast(`Jemputan dihantar ke ${data?.email || inv.email}.`);
+    setInv({ email: '', full_name: '', role: 'editor' });
+    setTimeout(load, 800);
+  };
+
   if (!rows) return <Loader2 className="animate-spin text-muted" />;
 
   return (
     <div>
       <PageHeader title="Pengguna" sub="Akaun yang boleh log masuk ke panel ini." />
 
-      <div className="mb-6 rounded-xl bg-primary-tint p-4 text-sm text-ink">
-        <p className="font-semibold">Cara tambah guru baharu</p>
-        <ol className="list-decimal pl-5 mt-2 space-y-1 text-muted">
-          <li>Buka Supabase Dashboard → Authentication → Users → <strong>Add user → Send invitation</strong>.</li>
-          <li>Masukkan e-mel guru. Guru akan terima e-mel dan set kata laluan sendiri.</li>
-          <li>Guru akan muncul di senarai ini sebagai Editor. Refresh halaman jika belum nampak.</li>
-        </ol>
-      </div>
+      <form onSubmit={invite} className="mb-6 rounded-xl border border-line bg-white p-4 md:p-5">
+        <p className="font-semibold">Jemput guru / staf baharu</p>
+        <p className="mt-1 text-sm text-muted">Mereka akan terima e-mel jemputan dan tetapkan kata laluan sendiri.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-[1.4fr_1.2fr_auto]">
+          <div>
+            <label htmlFor="inv-email" className="label">E-mel</label>
+            <input id="inv-email" type="email" required maxLength={200} className="input" value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} />
+          </div>
+          <div>
+            <label htmlFor="inv-name" className="label">Nama penuh</label>
+            <input id="inv-name" maxLength={120} className="input" value={inv.full_name} onChange={(e) => setInv({ ...inv, full_name: e.target.value })} />
+          </div>
+          <div>
+            <label htmlFor="inv-role" className="label">Peranan</label>
+            <select id="inv-role" className="input" value={inv.role} onChange={(e) => setInv({ ...inv, role: e.target.value })}>
+              <option value="editor">Editor</option>
+              <option value="super_admin">Super Admin</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" className="btn-primary mt-4" disabled={sending}>
+          {sending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
+          {sending ? 'Menghantar…' : 'Hantar jemputan'}
+        </button>
+      </form>
 
       <ul className="bg-white rounded-xl border border-line divide-y divide-line">
         {rows.map((u) => {
