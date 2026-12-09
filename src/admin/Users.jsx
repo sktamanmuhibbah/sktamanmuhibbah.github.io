@@ -45,7 +45,8 @@ export default function Users() {
       }
       return toast(msg, 'error');
     }
-    toast(`Jemputan dihantar ke ${data?.email || inv.email}.`);
+    if (data?.warning) toast(data.warning, 'error');
+    else toast(`Jemputan dihantar ke ${data?.email || inv.email}.`);
     setInv({ email: '', full_name: '', role: 'editor' });
     setTimeout(load, 800);
   };
