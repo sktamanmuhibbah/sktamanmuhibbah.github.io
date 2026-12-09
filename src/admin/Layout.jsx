@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
-  LayoutDashboard, Newspaper, Trophy, Image as Images, CalendarDays, School, Mail, Users, LogOut, ExternalLink, MoreHorizontal, X,
+  LayoutDashboard, Newspaper, Trophy, Image as Images, CalendarDays, GraduationCap, School, Mail, Users, LogOut, ExternalLink, MoreHorizontal, X,
 } from 'lucide-react';
 import { useAuth } from './auth';
 import Logo from '../components/Logo';
@@ -12,6 +12,7 @@ const MENU = [
   { to: '/admin/aktiviti', label: 'Aktiviti', icon: Trophy },
   { to: '/admin/galeri', label: 'Galeri', icon: Images },
   { to: '/admin/takwim', label: 'Takwim', icon: CalendarDays },
+  { to: '/admin/guru', label: 'Guru & Staf', icon: GraduationCap, superOnly: true },
   { to: '/admin/profil', label: 'Profil Sekolah', icon: School, superOnly: true },
   { to: '/admin/mesej', label: 'Peti Mesej', icon: Mail, superOnly: true },
   { to: '/admin/pengguna', label: 'Pengguna', icon: Users, superOnly: true },
