@@ -21,10 +21,12 @@ const NewsDetail = lazy(() => import('./components/NewsDetail'));
 
 const PublicLayout = () => (
   <SiteDataProvider>
-    <ScrollFx />
-    <Header />
-    <Outlet />
-    <Footer />
+    <div className="site">
+      <ScrollFx />
+      <Header />
+      <Outlet />
+      <Footer />
+    </div>
   </SiteDataProvider>
 );
 

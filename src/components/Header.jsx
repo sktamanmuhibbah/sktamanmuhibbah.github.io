@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSite } from '../lib/data';
@@ -43,38 +43,42 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 bg-white/95 backdrop-blur transition-shadow ${
-        scrolled ? 'shadow-sm border-b border-line' : ''
+      className={`fixed inset-x-0 top-0 z-40 bg-white/85 backdrop-blur-xl backdrop-saturate-150 border-b transition-[box-shadow,border-color] duration-300 ${
+        scrolled ? 'border-line shadow-[0_8px_24px_-16px_rgba(28,10,58,.25)]' : 'border-transparent'
       }`}
     >
-      <div className="container-x flex h-16 items-center justify-between">
+      <div className="container-x flex h-16 items-center justify-between gap-4">
         <button onClick={() => go('hero')} className="flex items-center gap-3 text-left">
-          <Logo url={profil.logo_url} name={profil.name} size={40} />
+          <Logo url={profil.logo_url} name={profil.name} size={42} />
           <span className="leading-tight">
-            <span className="block font-display font-bold text-ink text-[15px] md:text-base">{profil.name}</span>
-            <span className="block text-xs text-muted">{profil.slogan}</span>
+            <span className="block font-serif font-semibold text-royal-deep text-[15px] md:text-[17px]">{profil.name}</span>
+            <span className="block text-xs font-medium text-gold-text">{profil.slogan}</span>
           </span>
         </button>
 
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Navigasi utama">
-          {navItems.map((item) => (
+        <nav className="hidden lg:flex items-center gap-0.5" aria-label="Navigasi utama">
+          {navItems.slice(0, -1).map((item) => (
             <button
               key={item.id}
               onClick={() => go(item.id)}
-              className="px-3 py-2 rounded-lg text-sm font-medium text-muted hover:text-primary hover:bg-primary-tint transition-colors"
+              className="group relative px-3 py-2 rounded-lg text-sm font-medium text-muted hover:text-royal transition-colors"
             >
               {item.label}
+              <span className="absolute left-3 right-3 bottom-1 h-0.5 rounded-full bg-gold origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100" />
             </button>
           ))}
+          <button onClick={() => go('contact')} className="btn-royal ml-2 min-h-[40px] px-[18px] text-sm">
+            Hubungi
+          </button>
         </nav>
 
         <button
           onClick={() => setOpen((v) => !v)}
-          className="lg:hidden p-2 rounded-lg text-ink hover:bg-surface"
+          className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-line bg-white text-ink"
           aria-label={open ? 'Tutup menu' : 'Buka menu'}
           aria-expanded={open}
         >
-          {open ? <X size={24} /> : <Menu size={24} />}
+          {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
@@ -97,9 +101,10 @@ const Header = () => {
                 transition={{ delay: 0.04 * i }}
                 key={item.id}
                 onClick={() => go(item.id)}
-                className="block w-full text-left px-3 py-3 rounded-lg text-ink font-medium hover:bg-primary-tint"
+                className="flex w-full items-center justify-between px-1 py-3.5 border-b border-mist last:border-0 text-left text-ink font-medium hover:text-royal"
               >
                 {item.label}
+                <ChevronRight size={18} className="text-gold" />
               </motion.button>
             ))}
           </div>

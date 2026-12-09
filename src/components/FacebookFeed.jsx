@@ -46,15 +46,15 @@ const FacebookFeed = () => {
     }).toString();
 
   return (
-    <section id="facebook" className="section bg-surface">
+    <section id="facebook" className="section bg-white">
       <div className="container-x grid lg:grid-cols-2 gap-10 items-start">
         <div>
           <SectionHeading
             eyebrow="Media Sosial"
             title="Terkini di Facebook"
-            sub="Gambar dan makluman harian sekolah dikongsi di page Facebook rasmi kami. Ikuti untuk tidak terlepas sebarang berita."
+            sub="Gambar dan makluman harian sekolah dikongsi di halaman Facebook rasmi kami. Ikuti kami supaya tidak terlepas sebarang berita."
           />
-          <a href={fbUrl} target="_blank" rel="noopener noreferrer" className="btn bg-[#1877F2] text-white hover:bg-[#166FE5]">
+          <a href={fbUrl} target="_blank" rel="noopener noreferrer" className="btn-pill bg-[#1877F2] text-white hover:bg-[#166FE5]">
             <Facebook size={18} /> Ikuti kami di Facebook
           </a>
         </div>
@@ -72,15 +72,15 @@ const FacebookFeed = () => {
               </div>
               <div className="flex-1">
                 <p className="font-semibold text-ink">Facebook {profil.name}</p>
-                <p className="text-sm text-muted">Feed tidak dapat dipaparkan di pelayar ini. Tekan untuk buka di Facebook.</p>
+                <p className="text-sm text-muted">Kandungan Facebook tidak dapat dipaparkan dalam pelayar ini. Tekan untuk buka di Facebook.</p>
               </div>
               <ExternalLink size={18} className="text-muted" />
             </a>
           ) : (
-            <div className="rounded-xl overflow-hidden border border-line bg-white" style={{ height: 600 }}>
+            <div className="rounded-[20px] overflow-hidden border border-line bg-white shadow-soft" style={{ height: 600 }}>
               <iframe
                 key={width}
-                title={`Feed Facebook ${profil.name}`}
+                title={`Kandungan Facebook ${profil.name}`}
                 src={src}
                 width={width}
                 height="600"

@@ -45,7 +45,7 @@ function VisionCard({ text }) {
         style={{ rotateX: rx, rotateY: ry, transformStyle: 'preserve-3d' }}
         whileHover={{ y: -6 }}
         transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-[#5B21B6] to-[#3B1574] p-8 text-white shadow-[0_30px_60px_-20px_rgba(76,29,149,0.55)] md:p-10"
+        className="relative overflow-hidden rounded-[28px] bg-[radial-gradient(120%_90%_at_100%_0%,rgba(201,162,39,.28),transparent_55%),linear-gradient(150deg,#4C1D95,#3B0F7A_55%,#1C0A3A)] p-8 text-white shadow-[0_30px_60px_-24px_rgba(59,15,122,0.6)] md:p-11"
       >
         {/* kilauan ikut tetikus */}
         <motion.div
@@ -53,15 +53,15 @@ function VisionCard({ text }) {
           className="pointer-events-none absolute inset-0 opacity-60"
           style={{ background: glow }}
         />
-        <span aria-hidden="true" className="absolute -right-4 -top-10 select-none font-display text-[180px] font-bold leading-none text-white/10">
+        <span aria-hidden="true" className="absolute -right-2 -top-10 select-none font-serif text-[190px] font-semibold leading-none text-white/[.08]">
           “
         </span>
         <div className="relative" style={{ transform: 'translateZ(40px)' }}>
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
-            <Eye size={14} className="text-amber-300" /> Visi
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/[.12] px-3 py-1.5 text-[13px] font-semibold text-[#F2E3A9]">
+            <Eye size={14} /> Visi
           </div>
-          <p className="mt-6 font-display text-2xl font-bold leading-snug md:text-[28px]">{text}</p>
-          <div className="mt-8 h-1 w-16 rounded-full bg-accent" />
+          <p className="mt-6 font-serif text-[23px] font-semibold leading-[1.32] md:text-[29px]">{text}</p>
+          <div className="mt-8 h-0.5 w-16 bg-gold" />
         </div>
       </motion.div>
     </div>
@@ -101,9 +101,9 @@ function MissionStack({ items }) {
           className="sticky pb-4 md:pb-[9vh] last:pb-0"
           style={{ top: `calc(6rem + ${i * 16}px)`, zIndex: i + 1 }}
         >
-          <div className="origin-top rounded-2xl border border-line bg-white p-6 shadow-[0_10px_30px_-12px_rgba(31,26,46,0.18)] will-change-transform md:p-7">
+          <div className="origin-top rounded-[18px] border border-line bg-white p-6 shadow-soft will-change-transform transition-colors duration-300 hover:border-gold/60 md:p-7">
             <div className="flex items-start gap-5">
-              <span className="font-display text-4xl font-bold leading-none text-primary/20 md:text-5xl">
+              <span className="font-serif text-[32px] font-semibold leading-none text-gold md:text-4xl">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <p className="pt-1 text-[15px] leading-relaxed text-ink md:text-base">{m}</p>
@@ -134,7 +134,7 @@ const About = () => {
 
           {/* Kanan: misi bertindan */}
           <div className="lg:col-span-7">
-            <div className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-accent">
+            <div className="mb-5 flex items-center gap-2 text-sm font-semibold text-gold-text">
               <Target size={16} /> Misi
             </div>
             <MissionStack items={missions} />
@@ -143,7 +143,7 @@ const About = () => {
 
         {vm.objectives?.length > 0 && (
           <div className="mt-16">
-            <div className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-accent">
+            <div className="mb-5 flex items-center gap-2 text-sm font-semibold text-gold-text">
               <Flag size={16} /> Objektif
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -155,10 +155,9 @@ const About = () => {
                   viewport={{ once: true, margin: '0px 0px -60px 0px' }}
                   whileHover={{ y: -6, rotate: i % 2 ? 0.6 : -0.6 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-                  className="group relative overflow-hidden rounded-2xl bg-surface p-6"
+                  className="group relative overflow-hidden rounded-[18px] border border-transparent bg-mist p-6 transition-colors duration-300 hover:border-line hover:bg-white hover:shadow-soft"
                 >
-                  <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-primary to-accent transition-transform duration-500 group-hover:scale-x-100" />
-                  <span className="font-display text-3xl font-bold text-primary/25">0{i + 1}</span>
+                  <span className="font-serif text-3xl font-semibold text-royal/30">0{i + 1}</span>
                   <p className="mt-3 text-sm leading-relaxed text-ink">{o}</p>
                 </motion.div>
               ))}

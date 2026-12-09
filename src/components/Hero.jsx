@@ -38,7 +38,7 @@ const Hero = () => {
 
   return (
     <section id="hero" className="relative pt-16">
-      <div className="relative min-h-[70vh] flex items-end md:items-center overflow-hidden bg-primary">
+      <div className="relative min-h-[70vh] flex items-end md:items-center overflow-hidden bg-royal">
         {hasMedia ? (
           <>
             <div className="absolute inset-x-0 -top-[10%] h-[120%]" data-fx="parallax">
@@ -59,7 +59,7 @@ const Hero = () => {
               />
             )}
             </div>
-            <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#1F1A2E]/85 via-[#1F1A2E]/55 to-[#1F1A2E]/20" />
+            <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-royal-deep/[.88] via-royal/55 to-royal-deep/[.12]" />
           </>
         ) : (
           <div
@@ -72,19 +72,23 @@ const Hero = () => {
         )}
 
         <div className="relative container-x w-full py-16 md:py-24">
-          <div className="max-w-2xl text-white">
-            <p data-fx="hero-fade" className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide mb-5">
+          <div className="max-w-3xl text-white">
+            <p data-fx="hero-fade" className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-[0.04em] backdrop-blur-sm mb-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-gold" aria-hidden="true" />
               {profil.code}
             </p>
-            <h1 className="text-[34px] leading-[1.1] md:text-6xl font-bold" data-fx="hero-words">
-              <SplitWords text={`Selamat datang ke ${profil.name}`} />
+            <h1 className="text-[36px] leading-[1.06] md:text-[64px] md:leading-[1.04] font-semibold tracking-[-0.01em]" data-fx="hero-words">
+              <SplitWords text="Selamat datang ke" />{' '}
+              <em className="italic font-medium text-gold-light">
+                <SplitWords text={profil.name} />
+              </em>
             </h1>
             <p data-fx="hero-fade" className="mt-5 text-base md:text-lg text-white/85 max-w-xl">{profil.intro}</p>
             <div data-fx="hero-fade" className="mt-8 flex flex-wrap gap-3">
-              <button onClick={() => scrollToId('news')} className="btn bg-white text-primary hover:bg-primary-tint">
+              <button onClick={() => scrollToId('news')} className="btn-gold">
                 Berita terkini <ArrowRight size={18} />
               </button>
-              <button onClick={() => scrollToId('contact')} className="btn border border-white/60 text-white hover:bg-white/10">
+              <button onClick={() => scrollToId('contact')} className="btn-glass">
                 Hubungi sekolah
               </button>
             </div>
@@ -93,13 +97,16 @@ const Hero = () => {
       </div>
 
       {notice && (
-        <div className="bg-accent-light border-b border-amber-200">
-          <div className="container-x py-3 flex items-center gap-3 text-sm">
-            <Megaphone size={18} className="text-warning shrink-0" />
-            <span className="font-semibold text-warning shrink-0">Pengumuman:</span>
-            <Link to={`/berita/${notice.slug}`} className="text-ink hover:underline truncate">
+        <div className="relative z-10 container-x -mt-7 md:-mt-12">
+          <div className="flex items-center gap-3 rounded-2xl border border-gold/40 bg-white/90 px-4 py-3 shadow-soft backdrop-blur-xl text-sm">
+            <span className="w-9 h-9 shrink-0 rounded-xl bg-gold-soft text-gold-text flex items-center justify-center">
+              <Megaphone size={18} />
+            </span>
+            <span className="font-semibold text-gold-text shrink-0">Pengumuman</span>
+            <Link to={`/berita/${notice.slug}`} className="flex-1 min-w-0 truncate font-medium text-ink hover:text-royal">
               {notice.title}
             </Link>
+            <ArrowRight size={18} className="hidden sm:block shrink-0 text-gold" />
           </div>
         </div>
       )}

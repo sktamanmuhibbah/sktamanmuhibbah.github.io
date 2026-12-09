@@ -26,7 +26,7 @@ function Photo({ person, className = "" }) {
       className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${className}`}
     />
   ) : (
-    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-tint to-white font-display text-4xl font-bold text-primary/40">
+    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lavender to-white font-serif text-4xl font-semibold text-royal/40">
       {initials(person.name)}
     </div>
   );
@@ -36,16 +36,16 @@ function Photo({ person, className = "" }) {
 function LeaderCard({ person, featured }) {
   return (
     <article
-      className={`group relative overflow-hidden rounded-2xl bg-primary shadow-sm ${featured ? "sm:col-span-2 lg:col-span-1" : ""}`}
+      className={`group relative overflow-hidden rounded-[20px] bg-royal shadow-soft ${featured ? "sm:col-span-2 lg:col-span-1" : ""}`}
     >
       <div className="aspect-[4/5]">
         <Photo person={person} />
       </div>
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1F1A2E]/95 via-[#1F1A2E]/60 to-transparent p-5 pt-16 text-white">
-        <p className="inline-block rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide">
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-royal-deep/95 via-royal-deep/60 to-transparent p-5 pt-16 text-white">
+        <p className="inline-block rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-semibold text-royal-deep">
           {person.position}
         </p>
-        <h3 className="mt-2 font-display text-lg font-bold leading-snug">
+        <h3 className="mt-2 font-serif text-lg font-semibold leading-snug">
           {person.name}
         </h3>
       </div>
@@ -66,9 +66,9 @@ function TeacherCard({ person }) {
       whileHover={{ y: -6 }}
       className="group text-center"
     >
-      <div className="relative mx-auto aspect-square overflow-hidden rounded-2xl ring-1 ring-line bg-white shadow-sm transition-shadow duration-300 group-hover:shadow-lg group-hover:ring-primary/30">
+      <div className="relative mx-auto aspect-square overflow-hidden rounded-2xl ring-1 ring-line bg-white shadow-soft transition-shadow duration-300 group-hover:shadow-lift group-hover:ring-royal/30">
         <Photo person={person} />
-        <div className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
+        <div className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100" />
       </div>
       <h3 className="mt-3 text-[15px] font-semibold leading-snug text-ink">
         {person.name}
@@ -86,12 +86,12 @@ function MarqueeCard({ person, dup }) {
       aria-hidden={dup || undefined}
       data-dup={dup || undefined}
     >
-      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line transition-shadow duration-300 group-hover:shadow-xl group-hover:ring-primary/30">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-[18px] bg-white shadow-soft ring-1 ring-line transition-shadow duration-300 group-hover:shadow-lift group-hover:ring-royal/30">
         <Photo person={person} />
-        <div className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
+        <div className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100" />
       </div>
       <figcaption className="mt-3 px-1 text-center">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-accent">
+        <p className="text-xs font-semibold text-gold-text">
           {person.position}
         </p>
         <p className="mt-0.5 text-sm font-semibold leading-snug text-ink">
@@ -182,7 +182,7 @@ const Teachers = () => {
   if (!rows.length) return null;
 
   return (
-    <section id="teachers" className="section bg-surface">
+    <section id="teachers" className="section bg-lavender">
       <div className="container-x">
         <SectionHeading
           eyebrow="Warga Sekolah"
@@ -201,7 +201,7 @@ const Teachers = () => {
             type="button"
             onClick={() => setShowAll((v) => !v)}
             aria-expanded={showAll}
-            className="btn border border-line bg-white text-ink hover:border-primary/40"
+            className="btn-outline"
           >
             {showAll ? "Tutup senarai penuh" : "Lihat senarai penuh"}
           </button>
@@ -246,13 +246,13 @@ const Teachers = () => {
                             className={`relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                               tab === t
                                 ? "text-white"
-                                : "bg-white text-ink ring-1 ring-line hover:ring-primary/40"
+                                : "bg-white text-ink ring-1 ring-line hover:ring-royal/40"
                             }`}
                           >
                             {tab === t && (
                               <motion.span
                                 layoutId="teacher-tab"
-                                className="absolute inset-0 rounded-full bg-primary"
+                                className="absolute inset-0 rounded-full bg-royal"
                                 transition={{
                                   type: "spring",
                                   stiffness: 380,

@@ -33,7 +33,7 @@ const Gallery = () => {
   if (!loading && rows.length === 0) return null;
 
   return (
-    <section id="gallery" className="section bg-surface">
+    <section id="gallery" className="section bg-white">
       <div className="container-x">
         <SectionHeading eyebrow="Galeri" title="Detik di sekolah" />
 
@@ -48,8 +48,8 @@ const Gallery = () => {
                   setCat(c);
                   setShowAll(false);
                 }}
-                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                  cat === c ? 'bg-primary text-white border-primary' : 'bg-white text-muted border-line hover:border-primary'
+                className={`min-h-[40px] px-[18px] rounded-full text-sm font-medium border transition-colors duration-300 ${
+                  cat === c ? 'bg-royal text-white border-royal' : 'bg-white text-muted border-line hover:border-royal hover:text-royal'
                 }`}
               >
                 {c}
@@ -58,16 +58,18 @@ const Gallery = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4" data-fx="stagger">
+        {/* Masonry: lajur CSS, gambar ikut tinggi asal */}
+        <div className="columns-2 md:columns-3 gap-3 md:gap-4" data-fx="stagger">
           {visible.map((g, i) => (
             <button
               key={g.id}
               onClick={() => setIdx(i)}
-              className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-primary-tint"
+              className="group relative mb-3 md:mb-4 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-lavender"
               aria-label={`Buka gambar: ${g.title}`}
             >
-              <img src={safeHttpUrl(g.image_url)} alt={g.image_alt || g.title} loading="lazy" className="w-full h-full object-cover" />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 text-left text-white text-xs md:text-sm font-medium opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+              <img src={safeHttpUrl(g.image_url)} alt={g.image_alt || g.title} loading="lazy" className="img-zoom block w-full h-auto min-h-[120px] object-cover" />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-royal-deep/85 to-transparent px-3 pb-3 pt-10 text-left text-white text-xs md:text-sm font-medium opacity-100 md:opacity-0 md:translate-y-2 md:group-hover:opacity-100 md:group-hover:translate-y-0 md:group-focus-visible:opacity-100 md:group-focus-visible:translate-y-0 transition-all duration-300">
+                {g.category && <span className="block text-[11px] md:text-xs text-gold-light">{g.category}</span>}
                 {g.title}
               </span>
             </button>
@@ -76,7 +78,7 @@ const Gallery = () => {
 
         {filtered.length > 8 && (
           <div className="mt-8 text-center">
-            <button onClick={() => setShowAll((v) => !v)} className="btn-secondary">
+            <button onClick={() => setShowAll((v) => !v)} className="btn-outline">
               {showAll ? 'Tunjuk kurang' : `Lihat semua (${filtered.length})`}
             </button>
           </div>
@@ -84,14 +86,14 @@ const Gallery = () => {
       </div>
 
       {current && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setIdx(null)} role="dialog" aria-modal="true">
-          <button className="absolute top-4 right-4 p-3 rounded-full bg-white/10 text-white" aria-label="Tutup" onClick={() => setIdx(null)}>
+        <div className="fixed inset-0 z-50 bg-royal-deep/95 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setIdx(null)} role="dialog" aria-modal="true">
+          <button className="absolute top-4 right-4 p-3 rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20" aria-label="Tutup" onClick={() => setIdx(null)}>
             <X size={22} />
           </button>
           {filtered.length > 1 && (
             <>
               <button
-                className="absolute left-2 md:left-6 p-3 rounded-full bg-white/10 text-white"
+                className="absolute left-2 md:left-6 p-3 rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20"
                 aria-label="Sebelum"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -101,7 +103,7 @@ const Gallery = () => {
                 <ChevronLeft size={24} />
               </button>
               <button
-                className="absolute right-2 md:right-6 p-3 rounded-full bg-white/10 text-white"
+                className="absolute right-2 md:right-6 p-3 rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20"
                 aria-label="Seterusnya"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -113,9 +115,9 @@ const Gallery = () => {
             </>
           )}
           <figure className="max-w-5xl" onClick={(e) => e.stopPropagation()}>
-            <img src={safeHttpUrl(current.image_url)} alt={current.image_alt || current.title} className="max-h-[80vh] w-auto mx-auto rounded-lg" />
+            <img src={safeHttpUrl(current.image_url)} alt={current.image_alt || current.title} className="max-h-[80vh] w-auto mx-auto rounded-2xl shadow-2xl" />
             <figcaption className="mt-3 text-center text-white/90 text-sm">
-              <span className="text-amber-300 mr-2">{current.category}</span>
+              <span className="text-gold mr-2 font-semibold">{current.category}</span>
               {current.title}
             </figcaption>
           </figure>
