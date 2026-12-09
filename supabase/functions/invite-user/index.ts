@@ -19,8 +19,18 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return reply(405, { error: 'Kaedah tidak dibenarkan.' });
 
   const url = Deno.env.get('SUPABASE_URL')!;
-  const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
-  const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  // Kunci baharu (publishable/secret) diutamakan; kunci lama (anon/service_role) sebagai sandaran
+  const pick = (name: string) => {
+    try {
+      const keys = JSON.parse(Deno.env.get(name) ?? '{}');
+      return keys.default ?? Object.values(keys)[0];
+    } catch {
+      return undefined;
+    }
+  };
+  const anon = (pick('SUPABASE_PUBLISHABLE_KEYS') ?? Deno.env.get('SUPABASE_ANON_KEY')) as string;
+  const service = (pick('SUPABASE_SECRET_KEYS') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')) as string;
+  if (!anon || !service) return reply(500, { error: 'Kunci API Supabase tidak ditemui dalam fungsi.' });
 
   // 1. Kenal pasti pemanggil dari token log masuknya
   const authHeader = req.headers.get('Authorization') ?? '';
@@ -30,8 +40,13 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, service, { auth: { persistSession: false } });
 
-  // 2. Pastikan pemanggil Super Admin yang aktif
-  const { data: me } = await admin.from('profiles').select('role, is_active').eq('id', who.user.id).maybeSingle();
+  // 2. Pastikan pemanggil Super Admin yang aktif (baca profil sendiri melalui RLS, sama seperti panel admin)
+  const { data: me, error: meErr } = await caller
+    .from('profiles')
+    .select('role, is_active')
+    .eq('id', who.user.id)
+    .maybeSingle();
+  if (meErr) return reply(500, { error: `Gagal semak peranan: ${meErr.message}` });
   if (!me || me.role !== 'super_admin' || !me.is_active) {
     return reply(403, { error: 'Hanya Super Admin boleh menjemput pengguna.' });
   }
@@ -59,10 +74,12 @@ Deno.serve(async (req) => {
     return reply(400, { error: msg });
   }
 
-  // 5. Isi nama dan peranan (baris profil dicipta oleh trigger on_auth_user_created)
+  // 5. Isi nama dan peranan. Baris profil dicipta oleh trigger on_auth_user_created;
+  //    dikemas kini sebagai Super Admin melalui RLS (sama seperti menu Pengguna).
   const id = invited.user?.id;
   if (id) {
-    await admin.from('profiles').upsert({ id, email, full_name: fullName, role, is_active: true }, { onConflict: 'id' });
+    const { error: upErr } = await caller.from('profiles').update({ full_name: fullName, role, is_active: true }).eq('id', id);
+    if (upErr) return reply(200, { ok: true, email, warning: `Jemputan dihantar, tetapi nama/peranan gagal disimpan: ${upErr.message}` });
   }
 
   return reply(200, { ok: true, email });
