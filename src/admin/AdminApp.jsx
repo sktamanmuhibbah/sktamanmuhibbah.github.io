@@ -10,7 +10,7 @@ import CrudPage from './CrudPage';
 import ProfilePage from './ProfilePage';
 import Messages from './Messages';
 import Users from './Users';
-import { ACTIVITIES, CALENDAR, GALLERY, NEWS } from './config';
+import { ACTIVITIES, CALENDAR, GALLERY, NEWS, STAFF } from './config';
 
 // Pengawal di frontend hanya untuk UX. Keselamatan sebenar = RLS di Supabase.
 function RequireAuth({ children, superOnly = false }) {
@@ -47,6 +47,8 @@ export default function AdminApp() {
             <Route path="aktiviti" element={<CrudPage key="act" config={ACTIVITIES} />} />
             <Route path="galeri" element={<CrudPage key="gal" config={GALLERY} />} />
             <Route path="takwim" element={<CrudPage key="cal" config={CALENDAR} />} />
+            {/* Jadual staff hanya boleh ditulis oleh super admin (RLS) */}
+            <Route path="guru" element={<RequireAuth superOnly><CrudPage key="staff" config={STAFF} /></RequireAuth>} />
             <Route path="profil" element={<RequireAuth superOnly><ProfilePage /></RequireAuth>} />
             <Route path="mesej" element={<RequireAuth superOnly><Messages /></RequireAuth>} />
             <Route path="pengguna" element={<RequireAuth superOnly><Users /></RequireAuth>} />
