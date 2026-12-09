@@ -1,0 +1,40 @@
+name: Pemeriksaan Kesihatan Laman
+
+# Dua kali seminggu (Isnin & Khamis, 9:00 pagi waktu Malaysia):
+#  - pastikan laman GitHub Pages boleh dibuka
+#  - buat satu bacaan kecil ke Supabase supaya projek percuma tidak "tertidur"
+# Jika gagal, GitHub menghantar e-mel kegagalan workflow kepada pentadbir repo.
+on:
+  schedule:
+    - cron: '0 1 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Semak laman web
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 10 https://sktamanmuhibbah.github.io/)
+          echo "Laman: HTTP $code"
+          test "$code" = "200"
+
+      - name: Semak Supabase (dan kekalkan projek aktif)
+        env:
+          SB_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SB_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ]; then
+            echo "::error::Secret VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY tiada"; exit 1
+          fi
+          code=$(curl -s -o /tmp/out.json -w '%{http_code}' --retry 3 --retry-delay 10 \
+            -H "apikey: $SB_KEY" "$SB_URL/rest/v1/site_content?select=slug&limit=1")
+          echo "Supabase: HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::Supabase tidak menjawab (HTTP $code). Jika projek dijeda, buka Supabase Dashboard dan tekan Resume project."
+            head -c 300 /tmp/out.json; exit 1
+          fi
