@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { Eye, Target, Flag } from 'lucide-react';
+import { Eye, Target, Flag, Users } from 'lucide-react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { useSite } from '../lib/data';
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/smooth';
 import SectionHeading from './SectionHeading';
 
 /*
-  Visi, misi dan objektif.
+  Visi, misi, budaya dan objektif.
   Idea dari Design Spells:
    - Kad visi "terapung" dan condong mengikut tetikus (Campsite floating cards)
    - Kad misi bertindan semasa scroll, kad lama mengecil ke belakang (Notion Calendar stacked trail)
@@ -137,7 +137,24 @@ const About = () => {
             <div className="mb-5 flex items-center gap-2 text-sm font-semibold text-gold-text">
               <Target size={16} /> Misi
             </div>
-            <MissionStack items={missions} />
+            {missions.length === 1 ? (
+              <p className="font-serif text-[23px] font-semibold leading-[1.35] text-ink md:text-[29px]" data-fx="fade">{missions[0]}</p>
+            ) : (
+              <MissionStack items={missions} />
+            )}
+
+            {vm.culture?.length > 0 && (
+              <div className="mt-10 md:mt-12">
+                <div className="mb-5 flex items-center gap-2 text-sm font-semibold text-gold-text">
+                  <Users size={16} /> Budaya
+                </div>
+                <ul className="grid grid-cols-2 gap-x-6">
+                  {vm.culture.map((c) => (
+                    <li key={c} className="border-t border-line py-4 font-serif text-lg font-semibold text-royal md:text-xl">{c}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 
@@ -146,8 +163,10 @@ const About = () => {
             <div className="mb-5 flex items-center gap-2 text-sm font-semibold text-gold-text">
               <Flag size={16} /> Objektif
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {vm.objectives.map((o, i) => (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {vm.objectives.map((o, i) => {
+                const [head, ...rest] = o.split(': ');
+                return (
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 30 }}
@@ -158,9 +177,11 @@ const About = () => {
                   className="group relative overflow-hidden rounded-[18px] border border-transparent bg-mist p-6 transition-colors duration-300 hover:border-line hover:bg-white hover:shadow-soft"
                 >
                   <span className="font-serif text-3xl font-semibold text-royal/30">0{i + 1}</span>
-                  <p className="mt-3 text-sm leading-relaxed text-ink">{o}</p>
+                  <p className={`mt-3 leading-relaxed text-ink ${rest.length ? 'font-semibold' : 'text-sm'}`}>{head}</p>
+                  {rest.length > 0 && <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{rest.join(': ')}</p>}
                 </motion.div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

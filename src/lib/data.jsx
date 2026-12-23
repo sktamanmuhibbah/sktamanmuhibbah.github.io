@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../supabase';
-import { fallbackProfile, fallbackStatistik, fallbackVisiMisi } from '../data/sampleData';
+import { fallbackProfile, fallbackStatistik, fallbackVisiMisi, mergeVisiMisi } from '../data/sampleData';
 
 const TIMEOUT_MS = 6000;
 
@@ -45,7 +45,7 @@ export function SiteDataProvider({ children }) {
         if (active)
           setState({
             profil: { ...fallbackProfile, ...(next.profil || {}) },
-            visi_misi: { ...fallbackVisiMisi, ...(next.visi_misi || {}) },
+            visi_misi: mergeVisiMisi(next.visi_misi),
             statistik: { ...fallbackStatistik, ...(next.statistik || {}) },
             loading: false,
           });
