@@ -18,6 +18,8 @@ import ScrollFx from './components/ScrollFx';
 // Panel admin dimuat berasingan supaya laman awam kekal ringan
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 const NewsDetail = lazy(() => import('./components/NewsDetail'));
+// Three.js hanya dimuat pada page ini
+const School3D = lazy(() => import('./components/School3D'));
 
 const PublicLayout = () => (
   <SiteDataProvider>
@@ -52,6 +54,7 @@ function App() {
         <Route element={<PublicLayout />}>
           <Route index element={<Home />} />
           <Route path="berita/:slug" element={<Suspense fallback={<div className="min-h-[70vh]" />}><NewsDetail /></Suspense>} />
+          <Route path="sekolah-3d" element={<Suspense fallback={<div className="min-h-screen" />}><School3D /></Suspense>} />
           <Route path="*" element={<Home />} />
         </Route>
         <Route
