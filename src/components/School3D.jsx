@@ -6,7 +6,7 @@ import ModelViewer from './ModelViewer';
 // Page "Sekolah 3D": bangunan 3D, video pembinaan dan logo 3D
 const base = import.meta.env.BASE_URL;
 
-const BUILDING_VIEW = { dir: [-0.42, 0.66, 1], fit: [1.2, 0.76], minPolar: 0.25, maxPolar: 1.38, minZoom: 0.3, maxZoom: 1.25, target: [0.03, -0.07, 0.1] };
+const BUILDING_VIEW = { dir: [-0.42, 0.62, 1], fit: [0.62, 0.42], minPolar: 0.12, maxPolar: 1.42, minZoom: 0.16, maxZoom: 1.9, target: [0.01, 0.02, 0.03] };
 const LOGO_VIEW = { dir: [-0.35, 0.06, 1], fit: [1.1, 1.14], minPolar: 0.7, maxPolar: 2.3, minZoom: 0.5, maxZoom: 1.4, target: [0, -0.1, 0] };
 
 const School3D = () => {
@@ -35,24 +35,24 @@ const School3D = () => {
           label="Model 3D bangunan SK Taman Muhibbah"
           src={`${base}3d/bangunan-web.glb`}
           hdSrc={`${base}3d/bangunan-hd.glb`}
-          hdSize="5 MB"
+          hdSize="8 MB"
           poster={`${base}3d/bangunan.webp`}
           view={BUILDING_VIEW}
           className="h-[54vh] min-h-[380px] rounded-[28px] bg-[radial-gradient(90%_80%_at_50%_35%,#ffffff,#F3EEFB_60%,#E4DBF3)] md:h-[74vh]"
         />
         <p className="mt-4 max-w-2xl text-sm text-muted">
-          Model dibina berdasarkan rakaman dron sekolah. Ukuran adalah anggaran, dan bahagian belakang serta sisi luar dipermudahkan.
+          Model diukur daripada rakaman dron sekolah. Dinding belakang dan sisi luar yang tidak kelihatan dalam rakaman adalah anggaran.
         </p>
       </section>
 
       <section className="bg-royal-deep text-white">
         <div className="container-x py-16 md:py-24">
-          <h2 className="font-serif text-[28px] font-semibold leading-[1.1] md:text-[42px]">Dari tapak kosong hingga siap</h2>
-          <p className="mb-8 mt-3 max-w-2xl text-white/75">Animasi 30 saat yang menggambarkan pembinaan bangunan sekolah. Urutan pembinaan adalah ilustrasi.</p>
+          <h2 className="font-serif text-[28px] font-semibold leading-[1.1] md:text-[42px]">Dari garisan ke bangunan sebenar</h2>
+          <p className="mb-8 mt-3 max-w-2xl text-white/75">Animasi 30 saat dari malam ke senja, menggunakan model 3D yang sama. Rumah dan pokok di luar kawasan sekolah adalah ilustrasi.</p>
           <video
             className="aspect-video w-full rounded-[20px] bg-black"
-            src={`${base}3d/pembinaan-sktm.mp4`}
-            poster={`${base}3d/pembinaan-sktm.webp`}
+            src={`${base}3d/sekolah-3d.mp4`}
+            poster={`${base}3d/sekolah-3d.webp`}
             controls
             playsInline
             preload="none"
