@@ -28,7 +28,7 @@ const School3D = () => {
         <div className="mb-8 mt-6 md:flex md:items-end md:justify-between md:gap-10">
           <h1 className="font-serif text-[34px] font-semibold leading-[1.06] tracking-[-0.01em] text-ink md:text-[56px]">Sekolah kita dalam 3D</h1>
           <p className="mt-3 max-w-md text-muted md:mt-0">
-            Seret untuk pusing bangunan sekolah. Guna butang tambah dan tolak, atau cubit di telefon, untuk zum.
+            Seret atau guna butang anak panah untuk pusing. Klik model dahulu, kemudian guna roda tetikus untuk zum. Di telefon, cubit untuk zum.
           </p>
         </div>
         <ModelViewer

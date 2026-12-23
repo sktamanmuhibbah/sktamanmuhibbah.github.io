@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Maximize2, Minimize2, Minus, Pause, Plus, RotateCcw, RotateCw } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Maximize2, Minimize2, Minus, Pause, Plus, RotateCcw, RotateCw } from 'lucide-react';
 import {
   Box3, Color, DirectionalLight, Group, HemisphereLight, NeutralToneMapping, NoToneMapping,
-  PerspectiveCamera, PMREMGenerator, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+  PerspectiveCamera, PMREMGenerator, Scene, Spherical, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { prefersReducedMotion } from '../lib/smooth';
 
 /*
   Pemapar model 3D (.glb) yang boleh dipusing.
    - Model hanya dimuat turun bila pemapar hampir masuk skrin
    - Lukis semula hanya bila perlu, dan berhenti bila di luar skrin (jimat bateri)
-   - Roda tetikus kekal untuk scroll laman; zum guna butang, cubit, atau Ctrl + roda
+   - Model diam sehingga pengguna menggerakkannya
+   - Roda tetikus scroll laman; selepas model diklik, roda jadi zum sehingga kursor keluar
+   - Klik kanan + seret (atau dua jari) untuk alih model
+   - Resolusi turun sendiri semasa bergerak pada komputer perlahan, dan tajam semula bila berhenti
    - Di telefon: leret kiri/kanan untuk pusing, leret atas/bawah untuk scroll laman
 
   view: { dir: [x, y, z], fit, minPolar, maxPolar, minZoom, maxZoom, target: [x, y, z] }
@@ -36,7 +38,7 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
   const [near, setNear] = useState(false);
   const [state, setState] = useState('idle'); // idle | loading | ready | error
   const [progress, setProgress] = useState(0);
-  const [spin, setSpin] = useState(() => !prefersReducedMotion());
+  const [spin, setSpin] = useState(false);
   const [hd, setHd] = useState(false);
   const [full, setFull] = useState(false);
 
@@ -57,7 +59,9 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
       setState('error');
       return undefined;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const sharp = Math.min(window.devicePixelRatio || 1, 2);
+    let ratio = sharp; // resolusi semasa bergerak
+    renderer.setPixelRatio(sharp);
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = lit ? NeutralToneMapping : NoToneMapping;
     const el = renderer.domElement;
@@ -86,7 +90,8 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
     const controls = new OrbitControls(camera, el);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
-    controls.enablePan = false;
+    controls.enablePan = true;
+    controls.screenSpacePanning = false;
     controls.minPolarAngle = view.minPolar;
     controls.maxPolarAngle = view.maxPolar;
     controls.autoRotateSpeed = 0.9;
@@ -121,15 +126,46 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
     let visible = true;
     let frames = 0;
     let last = 0;
+    let slow = 0;
+    let idle = 0;
+    const setRatio = (v) => {
+      if (Math.abs(renderer.getPixelRatio() - v) > 0.01) renderer.setPixelRatio(v);
+    };
+    const reach = new Vector3();
     const loop = (now) => {
       raf = 0;
       if (!visible) return;
-      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      const ms = now - last;
+      const dt = Math.min(0.05, ms / 1000 || 0.016);
       last = now;
+      // Tiga bingkai perlahan berturut-turut: turunkan resolusi semasa bergerak
+      slow = ms > 45 ? slow + 1 : 0;
+      if (slow >= 3 && ratio > 0.4) {
+        ratio = Math.max(0.4, ratio * 0.7);
+        slow = 0;
+      }
+      setRatio(ratio);
       if (controls.update(dt)) frames = 2;
+      // Jangan biar model dialih keluar dari pandangan
+      reach.copy(controls.target).sub(target);
+      if (reach.length() > 0.9) {
+        reach.setLength(0.9).add(target).sub(controls.target);
+        controls.target.add(reach);
+        camera.position.add(reach);
+      }
       renderer.render(scene, camera);
       frames -= 1;
+      // controls.update() mungkin sudah menjadualkan bingkai melalui need()
+      if (raf) return;
       if (frames > 0 || controls.autoRotate) raf = requestAnimationFrame(loop);
+      else if (ratio < sharp) {
+        clearTimeout(idle);
+        idle = setTimeout(() => {
+          if (raf || !visible) return;
+          setRatio(sharp);
+          renderer.render(scene, camera);
+        }, 250);
+      }
     };
     function need() {
       frames = 2;
@@ -145,12 +181,26 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
       need();
     });
 
-    // Roda tetikus: zum hanya dengan Ctrl/Cmd atau dalam skrin penuh
-    const onWheel = (e) => {
-      if (e.ctrlKey || e.metaKey || document.fullscreenElement) e.stopPropagation();
-      else e.stopImmediatePropagation();
+    // Roda tetikus: zum selepas model diklik, dengan Ctrl/Cmd, atau dalam skrin penuh
+    let engaged = false;
+    const onDown = () => {
+      engaged = true;
     };
-    holder.current.addEventListener('wheel', onWheel, { capture: true });
+    const onLeave = (e) => {
+      if (!e.buttons) engaged = false;
+    };
+    const onWheel = (e) => {
+      if (!engaged && !e.ctrlKey && !e.metaKey && !document.fullscreenElement) {
+        e.stopImmediatePropagation();
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      api.current?.zoom(Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * 0.0015));
+    };
+    holder.current.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    holder.current.addEventListener('pointerdown', onDown, { capture: true });
+    holder.current.addEventListener('pointerleave', onLeave);
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = holder.current;
@@ -183,14 +233,26 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
         controls.update();
         need();
       },
+      turn: (dx, dy) => {
+        touched = true;
+        const s = new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+        s.theta += dx;
+        s.phi = Math.min(view.maxPolar, Math.max(view.minPolar, s.phi + dy));
+        camera.position.setFromSpherical(s).add(controls.target);
+        controls.update();
+        need();
+      },
     };
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(idle);
       visible = false;
       ro.disconnect();
       io.disconnect();
       node.removeEventListener('wheel', onWheel, { capture: true });
+      node.removeEventListener('pointerdown', onDown, { capture: true });
+      node.removeEventListener('pointerleave', onLeave);
       controls.dispose();
       dispose(root);
       env?.dispose();
@@ -261,6 +323,12 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
   const btn =
     'inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-full border border-line bg-white/90 px-3 text-sm font-semibold text-royal backdrop-blur transition-colors hover:border-royal';
   const ready = state === 'ready';
+  const arrows = [
+    ['Pusing ke kiri', ChevronLeft, -0.3, 0],
+    ['Pusing ke kanan', ChevronRight, 0.3, 0],
+    ['Lihat dari atas', ChevronUp, 0, -0.18],
+    ['Lihat dari sisi', ChevronDown, 0, 0.18],
+  ];
 
   return (
     <div ref={box} className={`relative overflow-hidden ${className}`}>
@@ -289,6 +357,13 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
               <RotateCcw size={18} />
               <span className="hidden sm:inline">Set semula</span>
             </button>
+          </div>
+          <div className="flex gap-1.5">
+            {arrows.map(([name, Icon, dx, dy]) => (
+              <button key={name} type="button" onClick={() => { setSpin(false); api.current?.turn(dx, dy); }} className={btn} aria-label={name} title={name}>
+                <Icon size={18} />
+              </button>
+            ))}
           </div>
           <div className="flex gap-2">
             {hdSrc && (
