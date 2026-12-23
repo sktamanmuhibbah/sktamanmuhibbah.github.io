@@ -10,6 +10,7 @@ const links = [
   { label: 'Aktiviti', id: 'activities' },
   { label: 'Galeri', id: 'gallery' },
   { label: 'Takwim', id: 'calendar' },
+  { label: 'Sekolah 3D', to: '/sekolah-3d' },
   { label: 'Hubungi', id: 'contact' },
 ];
 
@@ -19,7 +20,11 @@ const Footer = () => {
   const navigate = useNavigate();
   const fb = safeHttpUrl(profil.facebook);
 
-  const go = (id) => {
+  const go = (id, to) => {
+    if (to) {
+      navigate(to);
+      return;
+    }
     if (location.pathname !== '/') {
       navigate('/');
       setTimeout(() => scrollToId(id), 120);
@@ -53,8 +58,8 @@ const Footer = () => {
           <p className="font-semibold text-white mb-4">Pautan pantas</p>
           <ul className="space-y-2.5 text-[15px]">
             {links.map((l) => (
-              <li key={l.id}>
-                <button onClick={() => go(l.id)} className="transition-colors hover:text-gold-light">{l.label}</button>
+              <li key={l.label}>
+                <button onClick={() => go(l.id, l.to)} className="transition-colors hover:text-gold-light">{l.label}</button>
               </li>
             ))}
           </ul>

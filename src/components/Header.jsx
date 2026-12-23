@@ -14,6 +14,7 @@ const navItems = [
   { label: 'Aktiviti', id: 'activities' },
   { label: 'Galeri', id: 'gallery' },
   { label: 'Takwim', id: 'calendar' },
+  { label: 'Sekolah 3D', to: '/sekolah-3d' },
   { label: 'Hubungi', id: 'contact' },
 ];
 
@@ -31,8 +32,12 @@ const Header = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const go = (id) => {
+  const go = (id, to) => {
     setOpen(false);
+    if (to) {
+      navigate(to);
+      return;
+    }
     if (location.pathname !== '/') {
       navigate('/');
       setTimeout(() => scrollToId(id), 120);
@@ -59,8 +64,8 @@ const Header = () => {
         <nav className="hidden lg:flex items-center gap-0.5" aria-label="Navigasi utama">
           {navItems.slice(0, -1).map((item) => (
             <button
-              key={item.id}
-              onClick={() => go(item.id)}
+              key={item.label}
+              onClick={() => go(item.id, item.to)}
               className="group relative px-3 py-2 rounded-lg text-sm font-medium text-muted hover:text-royal transition-colors"
             >
               {item.label}
@@ -99,8 +104,8 @@ const Header = () => {
                 initial={{ opacity: 0, x: -12 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.04 * i }}
-                key={item.id}
-                onClick={() => go(item.id)}
+                key={item.label}
+                onClick={() => go(item.id, item.to)}
                 className="flex w-full items-center justify-between px-1 py-3.5 border-b border-mist last:border-0 text-left text-ink font-medium hover:text-royal"
               >
                 {item.label}
