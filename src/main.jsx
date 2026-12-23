@@ -2,6 +2,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import { supabase } from './supabase';
+// Fon disimpan dalam laman sendiri, bukan Google Fonts: laman tetap terbuka jika Google disekat atau lambat
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/plus-jakarta-sans/index.css';
 import './index.css';
 
 // Link jemputan / reset kata laluan dari e-mel Supabase datang dengan token dalam

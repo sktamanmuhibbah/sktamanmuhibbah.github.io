@@ -161,7 +161,7 @@ const PelanSekolah = () => {
           aria-label={`Pelan lokasi kelas SK Taman Muhibbah ${YEAR}`}
           data-lenis-prevent-touch
         >
-          <svg viewBox="222 320 1421 924" className="block h-auto w-full min-w-[980px]" fontFamily="Inter, system-ui, sans-serif">
+          <svg viewBox="222 320 1421 924" className="block h-auto w-full min-w-[980px]" fontFamily="'Inter Variable', system-ui, sans-serif">
             <title>{`Pelan lokasi kelas SK Taman Muhibbah ${YEAR}`}</title>
             <defs>
               <pattern id="pelan-tangga" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">

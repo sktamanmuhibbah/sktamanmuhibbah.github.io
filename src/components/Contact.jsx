@@ -42,7 +42,11 @@ const Contact = () => {
     });
     if (err) {
       setStatus('error');
-      setError('Mesej gagal dihantar. Semak maklumat atau cuba lagi sebentar.');
+      setError(
+        err.code === 'P0001'
+          ? `Terlalu banyak mesej dihantar. Cuba lagi selepas sejam atau telefon pejabat sekolah.`
+          : 'Mesej gagal dihantar. Semak maklumat atau cuba lagi sebentar.'
+      );
       return;
     }
     setStatus('sent');
@@ -51,7 +55,7 @@ const Contact = () => {
 
   const info = [
     { icon: MapPin, label: 'Alamat', value: profil.address },
-    { icon: Phone, label: 'Telefon', value: profil.phone + (profil.fax ? ` · Faks ${profil.fax}` : ''), href: `tel:${profil.phone.replace(/[^\d+]/g, '')}` },
+    { icon: Phone, label: 'Telefon', value: (profil.phone || '') + (profil.fax ? ` · Faks ${profil.fax}` : ''), href: `tel:${(profil.phone || '').replace(/[^\d+]/g, '')}` },
     { icon: Mail, label: 'E-mel', value: profil.email, href: `mailto:${profil.email}` },
     { icon: Clock, label: 'Waktu pejabat', value: profil.operatingHours },
   ];
