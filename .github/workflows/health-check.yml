@@ -1,29 +1,43 @@
 name: Pemeriksaan Kesihatan Laman
 
-# Dua kali seminggu (Isnin & Khamis, 9:00 pagi waktu Malaysia):
-#  - pastikan laman GitHub Pages boleh dibuka
+# Setiap hari, 9:17 pagi waktu Malaysia:
+#  - pastikan laman GitHub Pages boleh dibuka dan fail JavaScript utamanya wujud
 #  - buat satu bacaan kecil ke Supabase supaya projek percuma tidak "tertidur"
-# Jika gagal, GitHub menghantar e-mel kegagalan workflow kepada pentadbir repo.
+# Gangguan sekejap dicuba semula selama kira-kira 5 minit sebelum dikira gagal.
+# Jika gagal, GitHub menghantar e-mel kepada orang yang terakhir mengubah jadual ini.
+# Nota: GitHub mematikan jadual jika tiada perubahan dalam repo selama 60 hari.
+# Hidupkan semula di tab Actions -> Pemeriksaan Kesihatan Laman -> Enable workflow.
 on:
   schedule:
-    - cron: '0 1 * * 1,4'
+    - cron: '17 1 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  SITE: https://sktamanmuhibbah.github.io
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Semak laman web
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 10 https://sktamanmuhibbah.github.io/)
-          echo "Laman: HTTP $code"
-          test "$code" = "200"
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -m 30 -o /tmp/index.html -w '%{http_code}' "$SITE/" || true)
+            js=$(grep -o '/assets/index-[^"]*\.js' /tmp/index.html | head -n 1 || true)
+            jscode=$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$SITE$js" || true)
+            echo "Cubaan $i: laman HTTP $code, JavaScript ${js:-tiada} HTTP $jscode"
+            if [ "$code" = "200" ] && [ -n "$js" ] && [ "$jscode" = "200" ]; then exit 0; fi
+            [ "$i" = 6 ] || sleep 60
+          done
+          echo "::error::Laman tidak dapat dibuka. Semak https://www.githubstatus.com dan deploy terakhir di tab Actions."
+          exit 1
 
       - name: Semak Supabase (dan kekalkan projek aktif)
+        if: ${{ !cancelled() }}
         env:
           SB_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SB_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
@@ -31,10 +45,12 @@ jobs:
           if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ]; then
             echo "::error::Secret VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY tiada"; exit 1
           fi
-          code=$(curl -s -o /tmp/out.json -w '%{http_code}' --retry 3 --retry-delay 10 \
-            -H "apikey: $SB_KEY" "$SB_URL/rest/v1/site_content?select=slug&limit=1")
-          echo "Supabase: HTTP $code"
-          if [ "$code" != "200" ]; then
-            echo "::error::Supabase tidak menjawab (HTTP $code). Jika projek dijeda, buka Supabase Dashboard dan tekan Resume project."
-            head -c 300 /tmp/out.json; exit 1
-          fi
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -m 30 -o /tmp/out.json -w '%{http_code}' \
+              -H "apikey: $SB_KEY" "$SB_URL/rest/v1/site_content?select=slug&limit=1" || true)
+            echo "Cubaan $i: Supabase HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            [ "$i" = 6 ] || sleep 60
+          done
+          echo "::error::Supabase tidak menjawab (HTTP $code). Jika projek dijeda, buka Supabase Dashboard dan tekan Resume project."
+          head -c 300 /tmp/out.json; exit 1

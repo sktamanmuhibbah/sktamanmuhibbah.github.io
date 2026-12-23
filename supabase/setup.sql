@@ -11,7 +11,7 @@ create table if not exists public.profiles (
   email text,
   full_name text not null default '',
   role text not null default 'editor',
-  is_active boolean not null default true,
+  is_active boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -44,11 +44,14 @@ begin
   alter table public.profiles add constraint profiles_role_check check (role in ('super_admin','editor'));
 end $$;
 
+-- Akaun baharu tidak aktif sehingga dijemput melalui menu Pengguna atau diaktifkan Super Admin
+alter table public.profiles alter column is_active set default false;
+
 -- Cipta profil automatik bila akaun baharu dijemput
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email) values (new.id, new.email)
+  insert into public.profiles (id, email, is_active) values (new.id, new.email, false)
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -365,4 +368,5 @@ begin
   on conflict (slug) do update set published = true;
 end $$;
 
--- SIAP. Langkah seterusnya: lihat PANDUAN.md, Langkah 3 (jadikan akaun anda Super Admin).
+-- SIAP. Jalankan juga supabase/keselamatan.sql (had borang hubungi).
+-- Langkah seterusnya: lihat PANDUAN.md, Langkah 3 (jadikan akaun anda Super Admin).

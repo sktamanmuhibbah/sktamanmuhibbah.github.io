@@ -28,6 +28,7 @@ Tunggu sampai siap (1–2 minit).
 3. Dalam VS Code, buka fail `supabase/setup.sql`. Tekan Ctrl+A, kemudian Ctrl+C.
 4. Tampal dalam SQL Editor Supabase, kemudian tekan **Run**.
 5. Mesti keluar "Success. No rows returned". Kalau keluar ralat merah, ambil screenshot dan tanya.
+6. Ulang langkah 2 hingga 4 dengan fail `supabase/keselamatan.sql`. Di hujung, ia memaparkan senarai akaun yang boleh masuk panel.
 
 > Skrip ini selamat dijalankan semula. Ia menaik taraf table `profiles` dan `site_content` yang sedia ada dari skrip lama (tak padam data). Akaun admin lama cikgu automatik jadi **Super Admin**, dan nilai statistik sedia ada dikekalkan.
 > Kalau skrip ini pernah gagal separuh jalan, tak mengapa. Tampal dan Run semula dari awal.
@@ -61,7 +62,7 @@ Buka e-mel jemputan, klik pautan, dan cikgu akan dibawa ke website untuk set kat
 Kembali ke **SQL Editor → New query**, tampal arahan ni (tukar e-mel), kemudian Run:
 
 ```sql
-update public.profiles set role = 'super_admin', full_name = 'Cikgu Fikri'
+update public.profiles set role = 'super_admin', is_active = true, full_name = 'Cikgu Fikri'
 where email = 'EMEL_CIKGU@contoh.com';
 ```
 
@@ -127,9 +128,11 @@ Google Maps → cari sekolah → **Kongsi → Benamkan peta** → salin alamat d
 
 ## Tambah guru lain sebagai Editor
 
-1. Supabase → Authentication → Users → **Add user → Send invitation** → e-mel guru.
+1. Panel admin → **Pengguna** → isi e-mel dan nama guru → **Hantar jemputan**.
 2. Guru klik pautan dalam e-mel dan set kata laluan.
-3. Guru akan muncul dalam panel **Pengguna** sebagai Editor.
+3. Guru akan muncul dalam senarai **Pengguna** sebagai Editor yang aktif.
+
+Akaun yang dicipta terus di Supabase Dashboard tidak aktif sehingga Super Admin menanda **Aktif** dalam menu Pengguna.
 
 | Boleh buat | Editor | Super Admin |
 |---|---|---|
