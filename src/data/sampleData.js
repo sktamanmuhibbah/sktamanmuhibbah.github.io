@@ -18,6 +18,7 @@ export const fallbackProfile = {
   operatingHours: 'Isnin – Jumaat: 7:30 pagi – 1:30 petang',
   ppd: 'Pejabat Pendidikan Daerah Kulai',
   facebook: 'https://www.facebook.com/sktamanmuhibbah',
+  tiktok: 'https://www.tiktok.com/@tvpsssktm',
   logo_url: '',
   hero_image_url: '',
   hero_video_url: '',
