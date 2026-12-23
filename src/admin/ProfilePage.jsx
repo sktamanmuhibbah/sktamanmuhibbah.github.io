@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Plus, X } from 'lucide-react';
 import { supabase } from '../supabase';
-import { fallbackProfile, fallbackStatistik, fallbackVisiMisi } from '../data/sampleData';
+import { fallbackProfile, fallbackStatistik, fallbackVisiMisi, mergeVisiMisi } from '../data/sampleData';
 import { Field, ImageField, PageHeader, useToast } from './ui';
 import { errorMessage, removeImage } from './upload';
 import CrudPage from './CrudPage';
@@ -24,7 +24,7 @@ async function saveContent(slug, content) {
   if (error) throw error;
 }
 
-function useContent(slug, fallback) {
+function useContent(slug, fallback, merge = (saved) => ({ ...fallback, ...(saved || {}) })) {
   const [value, setValue] = useState(null);
   useEffect(() => {
     supabase
@@ -32,7 +32,7 @@ function useContent(slug, fallback) {
       .select('content')
       .eq('slug', slug)
       .maybeSingle()
-      .then(({ data }) => setValue({ ...fallback, ...(data?.content || {}) }));
+      .then(({ data }) => setValue(merge(data?.content)));
   }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
   return [value, setValue];
 }
@@ -151,7 +151,7 @@ function ListEditor({ label, items, onChange }) {
 
 function VisiMisiTab() {
   const toast = useToast();
-  const [v, setV] = useContent('visi_misi', fallbackVisiMisi);
+  const [v, setV] = useContent('visi_misi', fallbackVisiMisi, mergeVisiMisi);
   const [saving, setSaving] = useState(false);
   if (!v) return <Loader2 className="animate-spin text-muted" />;
 
@@ -162,6 +162,7 @@ function VisiMisiTab() {
       await saveContent('visi_misi', {
         vision: v.vision,
         mission: v.mission.map((s) => s.trim()).filter(Boolean),
+        culture: v.culture.map((s) => s.trim()).filter(Boolean),
         objectives: v.objectives.map((s) => s.trim()).filter(Boolean),
       });
       toast('Visi & misi disimpan.');
@@ -176,7 +177,8 @@ function VisiMisiTab() {
       <div className="bg-white rounded-xl border border-line p-5 sm:p-6 grid sm:grid-cols-2 gap-5">
         <Field field={{ name: 'vision', label: 'Visi', type: 'textarea', required: true, full: true }} value={v.vision} onChange={(x) => setV({ ...v, vision: x })} />
         <ListEditor label="Misi" items={v.mission} onChange={(x) => setV({ ...v, mission: x })} />
-        <ListEditor label="Objektif" items={v.objectives} onChange={(x) => setV({ ...v, objectives: x })} />
+        <ListEditor label="Budaya" items={v.culture} onChange={(x) => setV({ ...v, culture: x })} />
+        <ListEditor label="Objektif (tulis: Tajuk: penerangan)" items={v.objectives} onChange={(x) => setV({ ...v, objectives: x })} />
       </div>
       <SaveBar saving={saving} />
     </form>
