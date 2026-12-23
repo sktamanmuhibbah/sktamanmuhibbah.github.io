@@ -8,7 +8,7 @@ const links = [
   { label: 'Profil Sekolah', id: 'about' },
   { label: 'Berita', id: 'news' },
   { label: 'Aktiviti', id: 'activities' },
-  { label: 'Galeri', id: 'gallery' },
+  { label: 'Galeri', to: '/galeri' },
   { label: 'Takwim', id: 'calendar' },
   { label: 'Sekolah 3D', to: '/sekolah-3d' },
   { label: 'Hubungi', id: 'contact' },

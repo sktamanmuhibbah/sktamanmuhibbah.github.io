@@ -2,12 +2,22 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ModelViewer from './ModelViewer';
+import Sejarah from './Sejarah';
+import PelanSekolah from './PelanSekolah';
+import { lambangLogo, warnaLogo } from '../data/sekolah';
+import { scrollToId } from '../lib/format';
 
-// Page "Sekolah 3D": bangunan 3D, video pembinaan dan logo 3D
+// Page "Sekolah 3D": bangunan 3D, video dengan sejarah sekolah, pelan lokasi dan maksud logo
 const base = import.meta.env.BASE_URL;
 
 const BUILDING_VIEW = { dir: [-0.42, 0.62, 1], fit: [0.62, 0.42], minPolar: 0.12, maxPolar: 1.42, minZoom: 0.16, maxZoom: 1.9, target: [0.01, 0.02, 0.03] };
 const LOGO_VIEW = { dir: [-0.35, 0.06, 1], fit: [1.1, 1.14], minPolar: 0.7, maxPolar: 2.3, minZoom: 0.5, maxZoom: 1.4, target: [0, -0.1, 0] };
+
+const JUMP = [
+  ['Video dan sejarah', 'sejarah'],
+  ['Pelan lokasi', 'pelan'],
+  ['Maksud logo', 'logo'],
+];
 
 const School3D = () => {
   useEffect(() => {
@@ -31,6 +41,13 @@ const School3D = () => {
             Seret atau guna butang anak panah untuk pusing. Klik model dahulu, kemudian guna roda tetikus untuk zum. Di telefon, cubit untuk zum.
           </p>
         </div>
+        <nav className="mb-8 flex flex-wrap gap-2" aria-label="Kandungan laman ini">
+          {JUMP.map(([label, id]) => (
+            <button key={id} type="button" onClick={() => scrollToId(id)} className="min-h-[44px] rounded-full border border-line px-4 text-sm font-medium text-royal transition-colors duration-300 hover:border-royal">
+              {label}
+            </button>
+          ))}
+        </nav>
         <ModelViewer
           label="Model 3D bangunan SK Taman Muhibbah"
           src={`${base}3d/bangunan-web.glb`}
@@ -45,38 +62,53 @@ const School3D = () => {
         </p>
       </section>
 
-      <section className="bg-royal-deep text-white">
-        <div className="container-x py-16 md:py-24">
-          <h2 className="font-serif text-[28px] font-semibold leading-[1.1] md:text-[42px]">Dari garisan ke bangunan sebenar</h2>
-          <p className="mb-8 mt-3 max-w-2xl text-white/75">Animasi 30 saat dari malam ke senja, menggunakan model 3D yang sama. Rumah dan pokok di luar kawasan sekolah adalah ilustrasi.</p>
-          <video
-            className="aspect-video w-full rounded-[20px] bg-black"
-            src={`${base}3d/sekolah-3d.mp4`}
-            poster={`${base}3d/sekolah-3d.webp`}
-            controls
-            playsInline
-            preload="none"
-          >
-            Pelayar anda tidak menyokong video.
-          </video>
-        </div>
-      </section>
+      <Sejarah />
+      <PelanSekolah />
 
-      <section className="container-x grid items-center gap-8 py-16 md:grid-cols-12 md:gap-14 md:py-24">
-        <div className="md:col-span-5">
-          <h2 className="section-title">Logo sekolah</h2>
-          <p className="mt-4 text-muted">Lencana SK Taman Muhibbah dengan cogan kata Berusaha, Berjaya, Berbakti. Seret untuk melihatnya dari semua sudut.</p>
+      <section id="logo" className="container-x py-16 md:py-24">
+        <div className="grid items-center gap-8 md:grid-cols-12 md:gap-14">
+          <div className="md:col-span-5">
+            <h2 className="section-title">Maksud logo sekolah</h2>
+            <p className="mt-4 text-muted">
+              Logo SK Taman Muhibbah diilhamkan oleh Sani Rasid bin Arshad. Setiap lambang dan warnanya mewakili nilai teras serta aspirasi sekolah.
+            </p>
+            <p className="mt-3 text-muted">Seret logo untuk melihatnya dari semua sudut.</p>
+          </div>
+          <ModelViewer
+            lit
+            label="Model 3D logo SK Taman Muhibbah"
+            src={`${base}3d/logo-web.glb`}
+            hdSrc={`${base}3d/logo-hd.glb`}
+            hdSize="1.7 MB"
+            poster={`${base}3d/logo.webp`}
+            view={LOGO_VIEW}
+            className="h-[420px] rounded-[28px] bg-lavender md:col-span-7 md:h-[560px]"
+          />
         </div>
-        <ModelViewer
-          lit
-          label="Model 3D logo SK Taman Muhibbah"
-          src={`${base}3d/logo-web.glb`}
-          hdSrc={`${base}3d/logo-hd.glb`}
-          hdSize="1.7 MB"
-          poster={`${base}3d/logo.webp`}
-          view={LOGO_VIEW}
-          className="h-[420px] rounded-[28px] bg-lavender md:col-span-7 md:h-[560px]"
-        />
+
+        <h3 className="mt-14 text-2xl font-semibold text-ink md:mt-20">Lambang dan bentuk</h3>
+        <ul className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+          {lambangLogo.map((l) => (
+            <li key={l.title} className="flex items-center gap-5">
+              <img src={`${base}${l.img}`} alt="" width="112" height="112" loading="lazy" className="h-24 w-24 shrink-0 rounded-full object-cover ring-1 ring-line md:h-28 md:w-28" />
+              <div>
+                <p className="text-lg font-semibold text-ink">{l.title}</p>
+                <p className="mt-1 text-muted">{l.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <h3 className="mt-14 text-2xl font-semibold text-ink">Maksud warna</h3>
+        <ul className="mt-6 grid gap-8 md:grid-cols-3 md:gap-10">
+          {warnaLogo.map((w) => (
+            <li key={w.title}>
+              <span aria-hidden="true" className="block h-16 rounded-2xl md:h-20" style={{ background: w.color }} />
+              <p className="mt-4 text-lg font-semibold text-ink">{w.title}</p>
+              <p className="mt-1 text-muted">{w.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
   );
