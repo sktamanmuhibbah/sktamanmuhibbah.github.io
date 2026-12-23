@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { HashRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom';
+import { HashRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { SiteDataProvider } from './lib/data';
 import { lazyPage } from './lib/lazyPage';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -59,7 +59,9 @@ function App() {
             <Route index element={<Home />} />
             <Route path="berita/:slug" element={<Suspense fallback={<div className="min-h-[70vh]" />}><NewsDetail /></Suspense>} />
             <Route path="galeri" element={<Suspense fallback={<div className="min-h-[70vh]" />}><Gallery /></Suspense>} />
-            <Route path="sekolah-3d" element={<Suspense fallback={<div className="min-h-screen" />}><School3D /></Suspense>} />
+            <Route path="kenali-sktm" element={<Suspense fallback={<div className="min-h-screen" />}><School3D /></Suspense>} />
+            {/* Nama lama page ini; kekalkan supaya pautan yang sudah dikongsi berfungsi */}
+            <Route path="sekolah-3d" element={<Navigate to="/kenali-sktm" replace />} />
             <Route path="*" element={<Home />} />
           </Route>
           <Route

@@ -11,7 +11,7 @@ const links = [
   { label: 'Aktiviti', id: 'activities' },
   { label: 'Galeri', to: '/galeri' },
   { label: 'Takwim', id: 'calendar' },
-  { label: 'Sekolah 3D', to: '/sekolah-3d' },
+  { label: 'Kenali SKTM', to: '/kenali-sktm' },
   { label: 'Hubungi', id: 'contact' },
 ];
 
