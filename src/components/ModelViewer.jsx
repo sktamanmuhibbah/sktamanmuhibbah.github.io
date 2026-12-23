@@ -203,6 +203,7 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
     holder.current.addEventListener('pointerleave', onLeave);
 
     const resize = () => {
+      if (!holder.current) return; // pengguna sudah keluar dari page
       const { clientWidth: w, clientHeight: h } = holder.current;
       if (!w || !h) return;
       renderer.setSize(w, h, false);

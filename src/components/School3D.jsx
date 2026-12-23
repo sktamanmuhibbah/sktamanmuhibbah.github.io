@@ -7,7 +7,7 @@ import PelanSekolah from './PelanSekolah';
 import { lambangLogo, warnaLogo } from '../data/sekolah';
 import { scrollToId } from '../lib/format';
 
-// Page "Sekolah 3D": bangunan 3D, video dengan sejarah sekolah, pelan lokasi dan maksud logo
+// Page "Kenali SKTM": bangunan 3D, video dengan sejarah sekolah, pelan lokasi dan maksud logo
 const base = import.meta.env.BASE_URL;
 
 const BUILDING_VIEW = { dir: [-0.42, 0.62, 1], fit: [0.62, 0.42], minPolar: 0.12, maxPolar: 1.42, minZoom: 0.16, maxZoom: 1.9, target: [0.01, 0.02, 0.03] };
@@ -23,7 +23,7 @@ const School3D = () => {
   useEffect(() => {
     window.__lenis?.scrollTo(0, { immediate: true });
     window.scrollTo(0, 0);
-    document.title = 'Sekolah 3D | SK Taman Muhibbah';
+    document.title = 'Kenali SKTM | SK Taman Muhibbah';
     return () => {
       document.title = 'SK Taman Muhibbah | Portal Rasmi';
     };
@@ -36,9 +36,9 @@ const School3D = () => {
           <ArrowLeft size={16} /> Kembali ke laman utama
         </Link>
         <div className="mb-8 mt-6 md:flex md:items-end md:justify-between md:gap-10">
-          <h1 className="font-serif text-[34px] font-semibold leading-[1.06] tracking-[-0.01em] text-ink md:text-[56px]">Sekolah kita dalam 3D</h1>
+          <h1 className="font-serif text-[34px] font-semibold leading-[1.06] tracking-[-0.01em] text-ink md:text-[56px]">Kenali SKTM</h1>
           <p className="mt-3 max-w-md text-muted md:mt-0">
-            Seret atau guna butang anak panah untuk pusing. Klik model dahulu, kemudian guna roda tetikus untuk zum. Di telefon, cubit untuk zum.
+            Seret bangunan 3D di bawah atau guna butang anak panah untuk pusing. Klik model dahulu, kemudian guna roda tetikus untuk zum. Di telefon, cubit untuk zum.
           </p>
         </div>
         <nav className="mb-8 flex flex-wrap gap-2" aria-label="Kandungan laman ini">
