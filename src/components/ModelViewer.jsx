@@ -44,7 +44,7 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
 
   // Muat bila hampir kelihatan
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '300px' });
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setNear(true), { rootMargin: '300px' });
     io.observe(box.current);
     return () => io.disconnect();
   }, []);
@@ -216,8 +216,9 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
     ro.observe(holder.current);
     resize();
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
+    const io = new IntersectionObserver((es) => {
+      // Scroll laju boleh menghantar beberapa rekod serentak; yang terakhir ialah keadaan semasa
+      visible = es[es.length - 1].isIntersecting;
       if (visible) need();
     });
     io.observe(holder.current);
