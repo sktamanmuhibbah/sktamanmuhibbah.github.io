@@ -38,7 +38,7 @@ const TikTokFeed = () => {
         </div>
 
         <div className="w-full max-w-[500px] lg:justify-self-end">
-          <div className="relative h-[455px] sm:h-[480px] rounded-[20px] overflow-hidden border border-line bg-white shadow-soft">
+          <div className="relative h-[455px] sm:h-[496px] rounded-[20px] overflow-hidden border border-line bg-white shadow-soft">
             {open && !(slow && !loaded) && (
               <iframe
                 title={`Video TikTok ${profil.name}`}
