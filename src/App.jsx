@@ -13,6 +13,7 @@ import News from './components/News';
 import Activities from './components/Activities';
 import SchoolCalendar from './components/SchoolCalendar';
 import FacebookFeed from './components/FacebookFeed';
+import TikTokFeed from './components/TikTokFeed';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ScrollFx from './components/ScrollFx';
@@ -39,7 +40,7 @@ const PublicLayout = () => {
 };
 
 // Setiap bahagian dibalut berasingan: jika satu rosak, yang lain masih dipaparkan
-const SECTIONS = [Hero, Stats, Perutusan, About, Teachers, News, Activities, SchoolCalendar, FacebookFeed, Contact];
+const SECTIONS = [Hero, Stats, Perutusan, About, Teachers, News, Activities, SchoolCalendar, FacebookFeed, TikTokFeed, Contact];
 
 const Home = () => (
   <main>

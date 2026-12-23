@@ -1,8 +1,9 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Facebook, Lock } from 'lucide-react';
 import { useSite } from '../lib/data';
-import { safeHttpUrl, scrollToId } from '../lib/format';
+import { safeHttpUrl, scrollToId, tiktokHandle } from '../lib/format';
 import Logo from './Logo';
+import TikTokIcon from './TikTokIcon';
 
 const links = [
   { label: 'Profil Sekolah', id: 'about' },
@@ -19,6 +20,7 @@ const Footer = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const fb = safeHttpUrl(profil.facebook);
+  const tiktok = tiktokHandle(profil.tiktok);
 
   const go = (id, to) => {
     if (to) {
@@ -47,11 +49,18 @@ const Footer = () => {
           <p className="mt-2 text-[15px]">
             {profil.phone} · {profil.email}
           </p>
-          {fb && (
-            <a href={fb} target="_blank" rel="noopener noreferrer" className="btn-glass mt-6 min-h-[42px] text-sm">
-              <Facebook size={18} /> Facebook rasmi
-            </a>
-          )}
+          <div className="mt-6 flex flex-wrap gap-3">
+            {fb && (
+              <a href={fb} target="_blank" rel="noopener noreferrer" className="btn-glass min-h-[42px] text-sm">
+                <Facebook size={18} /> Facebook rasmi
+              </a>
+            )}
+            {tiktok && (
+              <a href={`https://www.tiktok.com/@${tiktok}`} target="_blank" rel="noopener noreferrer" className="btn-glass min-h-[42px] text-sm">
+                <TikTokIcon size={18} /> TikTok
+              </a>
+            )}
+          </div>
         </div>
 
         <div>

@@ -81,3 +81,14 @@ export function safeHttpUrl(url) {
     return '';
   }
 }
+
+// Nama akaun daripada pautan TikTok; kosong jika bukan pautan profil tiktok.com
+export function tiktokHandle(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' || !/(^|\.)tiktok\.com$/.test(u.hostname)) return '';
+    return /^\/@([\w.]{2,24})\/?$/.exec(u.pathname)?.[1] || '';
+  } catch {
+    return '';
+  }
+}

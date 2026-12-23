@@ -68,6 +68,7 @@ function ProfilTab() {
     { name: 'operatingHours', label: 'Waktu pejabat' },
     { name: 'ppd', label: 'PPD' },
     { name: 'facebook', label: 'Pautan page Facebook', type: 'url', placeholder: 'https://www.facebook.com/...', help: 'Mesti page awam. Feed dipaparkan di laman utama.' },
+    { name: 'tiktok', label: 'Pautan TikTok', type: 'url', placeholder: 'https://www.tiktok.com/@namaakaun', help: 'Mesti akaun awam. Kosongkan untuk sembunyikan bahagian TikTok.' },
     {
       name: 'hero_video_url',
       label: 'Pautan video latar banner (MP4, pilihan)',
