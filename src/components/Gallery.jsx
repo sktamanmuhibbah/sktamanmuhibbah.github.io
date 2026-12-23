@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePublishedList } from '../lib/data';
 import { safeHttpUrl } from '../lib/format';
-import SectionHeading from './SectionHeading';
 
+// Page Galeri (/#/galeri): semua gambar yang diterbitkan melalui panel admin
 const Gallery = () => {
-  const { rows, loading } = usePublishedList('gallery', { order: 'sort_order', ascending: true, limit: 100 });
+  const { rows, loading } = usePublishedList('gallery', { order: 'sort_order', ascending: true, limit: 500 });
   const [cat, setCat] = useState('Semua');
   const [idx, setIdx] = useState(null);
-  const [showAll, setShowAll] = useState(false);
 
   const categories = ['Semua', ...new Set(rows.map((r) => r.category))];
   const filtered = cat === 'Semua' ? rows : rows.filter((r) => r.category === cat);
-  const visible = showAll ? filtered : filtered.slice(0, 8);
   const current = idx !== null ? filtered[idx] : null;
 
   useEffect(() => {
@@ -30,12 +29,22 @@ const Gallery = () => {
     };
   }, [idx, filtered.length]);
 
-  if (!loading && rows.length === 0) return null;
+  useEffect(() => {
+    window.__lenis?.scrollTo(0, { immediate: true });
+    window.scrollTo(0, 0);
+    document.title = 'Galeri | SK Taman Muhibbah';
+    return () => {
+      document.title = 'SK Taman Muhibbah | Portal Rasmi';
+    };
+  }, []);
 
   return (
-    <section id="gallery" className="section bg-white">
-      <div className="container-x">
-        <SectionHeading eyebrow="Galeri" title="Detik di sekolah" />
+    <main className="min-h-[70vh] bg-white pt-16">
+      <div className="container-x pb-16 pt-8 md:pb-24 md:pt-12">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-royal hover:underline">
+          <ArrowLeft size={16} /> Kembali ke laman utama
+        </Link>
+        <h1 className="mb-8 mt-6 font-serif text-[34px] font-semibold leading-[1.06] tracking-[-0.01em] text-ink md:mb-10 md:text-[56px]">Galeri sekolah</h1>
 
         {categories.length > 2 && (
           <div className="flex flex-wrap gap-2 mb-8" role="tablist">
@@ -44,10 +53,7 @@ const Gallery = () => {
                 key={c}
                 role="tab"
                 aria-selected={cat === c}
-                onClick={() => {
-                  setCat(c);
-                  setShowAll(false);
-                }}
+                onClick={() => setCat(c)}
                 className={`min-h-[40px] px-[18px] rounded-full text-sm font-medium border transition-colors duration-300 ${
                   cat === c ? 'bg-royal text-white border-royal' : 'bg-white text-muted border-line hover:border-royal hover:text-royal'
                 }`}
@@ -60,7 +66,7 @@ const Gallery = () => {
 
         {/* Masonry: lajur CSS, gambar ikut tinggi asal */}
         <div className="columns-2 md:columns-3 gap-3 md:gap-4" data-fx="stagger">
-          {visible.map((g, i) => (
+          {filtered.map((g, i) => (
             <button
               key={g.id}
               onClick={() => setIdx(i)}
@@ -76,13 +82,8 @@ const Gallery = () => {
           ))}
         </div>
 
-        {filtered.length > 8 && (
-          <div className="mt-8 text-center">
-            <button onClick={() => setShowAll((v) => !v)} className="btn-outline">
-              {showAll ? 'Tunjuk kurang' : `Lihat semua (${filtered.length})`}
-            </button>
-          </div>
-        )}
+        {loading && <div className="h-64 animate-pulse rounded-[20px] bg-mist" />}
+        {!loading && rows.length === 0 && <p className="text-muted">Belum ada gambar buat masa ini.</p>}
       </div>
 
       {current && (
@@ -123,7 +124,7 @@ const Gallery = () => {
           </figure>
         </div>
       )}
-    </section>
+    </main>
   );
 };
 

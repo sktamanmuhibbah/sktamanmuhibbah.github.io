@@ -324,7 +324,7 @@ declare
     'fax','',
     'email','sekolah-3772-cm2@moe-dl.edu.my',
     'slogan','Berusaha, Berjaya, Berbakti',
-    'established', 1985,
+    'established', 2002,
     'operatingHours','Isnin – Jumaat: 7:30 pagi – 1:30 petang',
     'ppd','Pejabat Pendidikan Daerah Kulai',
     'facebook','https://www.facebook.com/sktamanmuhibbah',
