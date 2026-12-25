@@ -9,7 +9,7 @@ export async function uploadImage(file, folder, onProgress) {
     maxWidthOrHeight: 1600,
     fileType: 'image/webp',
     initialQuality: 0.82,
-    useWebWorker: true,
+    useWebWorker: false, // worker pustaka ini memuatkan skrip dari CDN luar ke dalam panel admin
     onProgress: (p) => onProgress?.(Math.round(p * 0.8)),
   });
   const year = new Date().getFullYear();

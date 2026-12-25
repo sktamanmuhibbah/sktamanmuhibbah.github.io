@@ -34,7 +34,12 @@ export default function Login() {
   useEffect(() => {
     const e = sessionStorage.getItem('sktm_auth_error');
     if (e) {
-      setError(/expired|invalid/i.test(e) ? 'Pautan dalam e-mel sudah tamat tempoh. Minta pautan baharu.' : e);
+      // Teks asal datang dari alamat URL dan boleh dikarang sesiapa, jadi jangan paparkan
+      setError(
+        /expired|invalid/i.test(e)
+          ? 'Pautan dalam e-mel sudah tamat tempoh. Minta pautan baharu.'
+          : 'Pautan tidak dapat digunakan. Log masuk seperti biasa atau minta pautan baharu.'
+      );
       sessionStorage.removeItem('sktm_auth_error');
     }
   }, []);
