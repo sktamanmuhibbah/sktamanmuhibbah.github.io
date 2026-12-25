@@ -69,7 +69,8 @@ const SchoolCalendar = () => {
     order: 'start_date',
     ascending: true,
     limit: 200,
-    extra: (q) => q.gte('start_date', `${year}-01-01`).lte('start_date', `${year + 1}-12-31`),
+    // Termasuk acara yang bermula tahun lepas tetapi tamat tahun ini (contoh: cuti Disember-Januari)
+    extra: (q) => q.or(`start_date.gte.${year}-01-01,end_date.gte.${year}-01-01`).lte('start_date', `${year + 1}-12-31`),
   });
   if (!loading && rows.length === 0) return null;
 

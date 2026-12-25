@@ -24,7 +24,7 @@ export function AuthShell({ title, sub, children }) {
 }
 
 export default function Login() {
-  const { session, profile, loading } = useAuth();
+  const { session, profile, loading, profileError, reloadProfile, signOut } = useAuth();
   const [mode, setMode] = useState('login'); // login | forgot | sent
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -72,15 +72,21 @@ export default function Login() {
     );
   }
 
-  const noAccess = !loading && session && (!profile || !profile.is_active);
+  const noAccess = !loading && session && !profileError && (!profile || !profile.is_active);
 
   return (
     <AuthShell title={mode === 'login' ? 'Log masuk staf' : 'Lupa kata laluan'} sub="Panel pengurusan portal SK Taman Muhibbah">
       {!supabase && <p className="text-sm text-danger mb-4">Supabase belum dikonfigurasi (VITE_SUPABASE_URL / KEY).</p>}
+      {profileError && (
+        <div className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-warning" role="alert">
+          Akaun gagal disemak. Semak sambungan internet.
+          <button type="button" className="block mt-2 underline" onClick={reloadProfile}>Cuba lagi</button>
+        </div>
+      )}
       {noAccess && (
         <div className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-warning">
           Akaun ini tiada akses atau telah dinyahaktifkan. Hubungi Guru Digital sekolah.
-          <button className="block mt-2 underline" onClick={() => supabase.auth.signOut()}>Log keluar</button>
+          <button className="block mt-2 underline" onClick={signOut}>Log keluar</button>
         </div>
       )}
       <form onSubmit={mode === 'login' ? login : forgot} className="space-y-4">
@@ -95,8 +101,8 @@ export default function Login() {
           </div>
         )}
         {error && <p className="text-sm text-danger" role="alert">{error}</p>}
-        <button type="submit" className="btn-primary w-full" disabled={busy || !supabase}>
-          {busy && <Loader2 size={16} className="animate-spin" />}
+        <button type="submit" className="btn-primary w-full" disabled={busy || loading || !supabase}>
+          {(busy || (loading && supabase)) && <Loader2 size={16} className="animate-spin" />}
           {mode === 'login' ? 'Log masuk' : 'Hantar pautan reset'}
         </button>
       </form>

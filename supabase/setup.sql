@@ -18,7 +18,20 @@ create table if not exists public.profiles (
 -- Jika table lama wujud (versi skrip terdahulu), tambah lajur baharu
 alter table public.profiles add column if not exists email text;
 alter table public.profiles add column if not exists full_name text not null default '';
-alter table public.profiles add column if not exists is_active boolean not null default true;
+
+-- Salin status dari lajur lama "active" SEKALI sahaja, iaitu semasa is_active mula dicipta.
+-- Jika diulang, akaun yang sudah dinyahaktifkan dalam panel akan aktif semula.
+do $$
+begin
+  if not exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 'profiles' and column_name = 'is_active') then
+    alter table public.profiles add column is_active boolean not null default true;
+    if exists (select 1 from information_schema.columns
+               where table_schema = 'public' and table_name = 'profiles' and column_name = 'active') then
+      execute 'update public.profiles set is_active = active';
+    end if;
+  end if;
+end $$;
 
 do $$
 declare c record;
@@ -27,10 +40,6 @@ begin
   if exists (select 1 from information_schema.columns
              where table_schema = 'public' and table_name = 'profiles' and column_name = 'display_name') then
     execute 'update public.profiles set full_name = display_name where coalesce(full_name, '''') = ''''';
-  end if;
-  if exists (select 1 from information_schema.columns
-             where table_schema = 'public' and table_name = 'profiles' and column_name = 'active') then
-    execute 'update public.profiles set is_active = active';
   end if;
 
   -- peranan: admin (lama) -> super_admin (baharu)

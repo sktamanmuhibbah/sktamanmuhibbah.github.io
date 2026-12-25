@@ -26,15 +26,38 @@ async function saveContent(slug, content) {
 
 function useContent(slug, fallback, merge = (saved) => ({ ...fallback, ...(saved || {}) })) {
   const [value, setValue] = useState(null);
+  const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    let active = true;
+    setError(null);
     supabase
       .from('site_content')
       .select('content')
       .eq('slug', slug)
       .maybeSingle()
-      .then(({ data }) => setValue(merge(data?.content)));
-  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
-  return [value, setValue];
+      .then(({ data, error: err }) => {
+        if (!active) return;
+        // Jangan isi borang dengan data asal bila bacaan gagal: Simpan akan menimpa maklumat sebenar
+        if (err) setError(err);
+        else setValue(merge(data?.content));
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  return [value, setValue, { error, retry: () => setAttempt((n) => n + 1) }];
+}
+
+function ContentLoading({ error, retry }) {
+  if (!error) return <Loader2 className="animate-spin text-muted" />;
+  return (
+    <div className="rounded-xl border border-line bg-white p-6" role="alert">
+      <p className="font-semibold">Maklumat gagal dimuatkan</p>
+      <p className="mt-1 text-sm text-muted">{errorMessage(error)} Borang tidak dibuka supaya maklumat sedia ada tidak tertimpa.</p>
+      <button type="button" className="btn-secondary mt-4" onClick={retry}>Cuba lagi</button>
+    </div>
+  );
 }
 
 function SaveBar({ saving }) {
@@ -49,10 +72,10 @@ function SaveBar({ saving }) {
 
 function ProfilTab() {
   const toast = useToast();
-  const [v, setV] = useContent('profil', fallbackProfile);
+  const [v, setV, status] = useContent('profil', fallbackProfile);
   const [saving, setSaving] = useState(false);
   const [oldPaths] = useState({});
-  if (!v) return <Loader2 className="animate-spin text-muted" />;
+  if (!v) return <ContentLoading {...status} />;
   const set = (k, val) => setV((s) => ({ ...s, [k]: val }));
 
   const fields = [
@@ -152,9 +175,9 @@ function ListEditor({ label, items, onChange }) {
 
 function VisiMisiTab() {
   const toast = useToast();
-  const [v, setV] = useContent('visi_misi', fallbackVisiMisi, mergeVisiMisi);
+  const [v, setV, status] = useContent('visi_misi', fallbackVisiMisi, mergeVisiMisi);
   const [saving, setSaving] = useState(false);
-  if (!v) return <Loader2 className="animate-spin text-muted" />;
+  if (!v) return <ContentLoading {...status} />;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -188,9 +211,9 @@ function VisiMisiTab() {
 
 function StatistikTab() {
   const toast = useToast();
-  const [v, setV] = useContent('statistik', fallbackStatistik);
+  const [v, setV, status] = useContent('statistik', fallbackStatistik);
   const [saving, setSaving] = useState(false);
-  if (!v) return <Loader2 className="animate-spin text-muted" />;
+  if (!v) return <ContentLoading {...status} />;
 
   const submit = async (e) => {
     e.preventDefault();

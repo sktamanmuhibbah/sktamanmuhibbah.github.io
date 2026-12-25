@@ -22,9 +22,11 @@ const Gallery = () => {
       if (e.key === 'ArrowLeft') setIdx((i) => (i - 1 + filtered.length) % filtered.length);
     };
     document.body.style.overflow = 'hidden';
+    window.__lenis?.stop(); // Lenis masih menggerakkan laman walaupun overflow disekat
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
+      window.__lenis?.start();
       window.removeEventListener('keydown', onKey);
     };
   }, [idx, filtered.length]);

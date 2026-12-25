@@ -10,6 +10,7 @@ const FacebookFeed = () => {
   const fbUrl = safeHttpUrl(profil.facebook);
   const boxRef = useRef(null);
   const [width, setWidth] = useState(340);
+  const [near, setNear] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -23,11 +24,24 @@ const FacebookFeed = () => {
     return () => ro.disconnect();
   }, []);
 
+  // Muatkan feed hanya bila pelawat menghampiri bahagian ini
   useEffect(() => {
-    if (loaded) return;
+    const el = boxRef.current;
+    if (!el || near) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => entries.some((e) => e.isIntersecting) && setNear(true),
+      { rootMargin: '800px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [fbUrl, near]);
+
+  // Kiraan 10 saat bermula selepas feed mula dimuat, bukan semasa laman dibuka
+  useEffect(() => {
+    if (!near || loaded) return undefined;
     const t = setTimeout(() => setFailed(true), 10000);
     return () => clearTimeout(t);
-  }, [loaded]);
+  }, [near, loaded]);
 
   if (!fbUrl) return null;
 
@@ -78,18 +92,19 @@ const FacebookFeed = () => {
             </a>
           ) : (
             <div className="rounded-[20px] overflow-hidden border border-line bg-white shadow-soft" style={{ height: 600 }}>
-              <iframe
-                key={width}
-                title={`Kandungan Facebook ${profil.name}`}
-                src={src}
-                width={width}
-                height="600"
-                style={{ border: 'none', overflow: 'hidden', width: '100%' }}
-                scrolling="no"
-                loading="lazy"
-                allow="encrypted-media"
-                onLoad={() => setLoaded(true)}
-              />
+              {near && (
+                <iframe
+                  key={width}
+                  title={`Kandungan Facebook ${profil.name}`}
+                  src={src}
+                  width={width}
+                  height="600"
+                  style={{ border: 'none', overflow: 'hidden', width: '100%' }}
+                  scrolling="no"
+                  allow="encrypted-media"
+                  onLoad={() => setLoaded(true)}
+                />
+              )}
             </div>
           )}
         </div>
