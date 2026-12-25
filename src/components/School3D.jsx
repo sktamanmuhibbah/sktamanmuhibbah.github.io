@@ -5,6 +5,7 @@ import ModelViewer from './ModelViewer';
 import Sejarah from './Sejarah';
 import PelanSekolah from './PelanSekolah';
 import { lambangLogo, warnaLogo } from '../data/sekolah';
+import { bangunan, namaTempat } from '../data/tur';
 import { scrollToId } from '../lib/format';
 
 // Page "Kenali SKTM": bangunan 3D, video dengan sejarah sekolah, pelan lokasi dan maksud logo
@@ -38,7 +39,7 @@ const School3D = () => {
         <div className="mb-8 mt-6 md:flex md:items-end md:justify-between md:gap-10">
           <h1 className="font-serif text-[34px] font-semibold leading-[1.06] tracking-[-0.01em] text-ink md:text-[56px]">Kenali SKTM</h1>
           <p className="mt-3 max-w-md text-muted md:mt-0">
-            Seret bangunan 3D di bawah atau guna butang anak panah untuk pusing. Klik model dahulu, kemudian guna roda tetikus untuk zum. Di telefon, cubit untuk zum.
+            Seret bangunan 3D di bawah atau guna butang anak panah untuk pusing. Klik model dahulu, kemudian guna roda tetikus untuk zum. Di telefon, cubit untuk zum. Pusing atau zum masuk untuk melihat lebih banyak nama tempat.
           </p>
         </div>
         <nav className="mb-8 flex flex-wrap gap-2" aria-label="Kandungan laman ini">
@@ -55,6 +56,8 @@ const School3D = () => {
           hdSize="8 MB"
           poster={`${base}3d/bangunan.webp`}
           view={BUILDING_VIEW}
+          labels={namaTempat}
+          solids={bangunan}
           className="h-[54vh] min-h-[380px] rounded-[28px] bg-[radial-gradient(90%_80%_at_50%_35%,#ffffff,#F3EEFB_60%,#E4DBF3)] md:h-[74vh]"
         />
         <p className="mt-4 max-w-2xl text-sm text-muted">
