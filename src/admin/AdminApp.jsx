@@ -28,7 +28,20 @@ function RequireAuth({ children, superOnly = false }) {
   return children;
 }
 
+// GitHub Pages tidak menyokong header anti-iframe, jadi panel admin menolak
+// dipaparkan di dalam laman lain (elak clickjacking).
+const dalamBingkai = window.top !== window.self;
+
 export default function AdminApp() {
+  if (dalamBingkai) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 text-center">
+        <a href={window.location.href} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+          Buka panel admin di tab baharu
+        </a>
+      </div>
+    );
+  }
   return (
     <AuthProvider>
       <ToastProvider>
