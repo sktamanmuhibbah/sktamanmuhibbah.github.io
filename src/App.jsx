@@ -8,7 +8,7 @@ import Hero from './components/Hero';
 import About from './components/About';
 import Teachers from './components/Teachers';
 import Perutusan from './components/Perutusan';
-import Stats from './components/Stats';
+import Bento from './components/Bento';
 import News from './components/News';
 import Activities from './components/Activities';
 import SchoolCalendar from './components/SchoolCalendar';
@@ -40,7 +40,7 @@ const PublicLayout = () => {
 };
 
 // Setiap bahagian dibalut berasingan: jika satu rosak, yang lain masih dipaparkan
-const SECTIONS = [Hero, Stats, Perutusan, About, Teachers, News, Activities, SchoolCalendar, FacebookFeed, TikTokFeed, Contact];
+const SECTIONS = [Hero, Bento, Perutusan, About, Teachers, News, Activities, SchoolCalendar, FacebookFeed, TikTokFeed, Contact];
 
 const Home = () => (
   <main>

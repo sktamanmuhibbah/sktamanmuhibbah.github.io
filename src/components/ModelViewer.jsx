@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Maximize2, Minimize2, Minus, Pause, Plus, RotateCcw, RotateCw } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Maximize2, Minimize2, Minus, Pause, Plus, RotateCcw, RotateCw, Tag } from 'lucide-react';
 import {
   Box3, Color, DirectionalLight, Group, HemisphereLight, NeutralToneMapping, NoToneMapping,
-  PerspectiveCamera, PMREMGenerator, Scene, Spherical, SRGBColorSpace, Vector3, WebGLRenderer,
+  PerspectiveCamera, PMREMGenerator, Ray, Scene, Spherical, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -19,6 +19,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
    - Resolusi turun sendiri semasa bergerak pada komputer perlahan, dan tajam semula bila berhenti
    - Di telefon: leret kiri/kanan untuk pusing, leret atas/bawah untuk scroll laman
 
+  labels: [[nama, x, y, z], ...] nama tempat pada model, mengikut keutamaan. Nama yang
+  bertindih dengan nama lain disembunyikan sehingga ada ruang.
+  solids: [[x1, y1, z1, x2, y2, z2], ...] kotak yang melindungi nama tempat di belakangnya
+
   view: { dir: [x, y, z], fit, minPolar, maxPolar, minZoom, maxZoom, target: [x, y, z] }
 */
 
@@ -31,15 +35,18 @@ const dispose = (root) =>
     });
   });
 
-export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, lit = false, className = '' }) {
+export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, labels, solids, lit = false, className = '' }) {
   const box = useRef(null);
   const holder = useRef(null);
   const api = useRef(null);
+  const pins = useRef([]);
+  const bar = useRef(null);
   const [near, setNear] = useState(false);
   const [state, setState] = useState('idle'); // idle | loading | ready | error
   const [progress, setProgress] = useState(0);
   const [spin, setSpin] = useState(false);
   const [hd, setHd] = useState(false);
+  const [names, setNames] = useState(true);
   const [full, setFull] = useState(false);
 
   // Muat bila hampir kelihatan
@@ -132,6 +139,38 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
       if (Math.abs(renderer.getPixelRatio() - v) > 0.01) renderer.setPixelRatio(v);
     };
     const reach = new Vector3();
+    const at = new Vector3();
+    const hit = new Vector3();
+    const ray = new Ray();
+    const boxes = (solids || []).map(([a, b, c, d, e, f]) => new Box3(new Vector3(a, b, c), new Vector3(d, e, f)));
+    const hidden = () => {
+      ray.origin.copy(camera.position);
+      ray.direction.copy(at).sub(camera.position);
+      const far = ray.direction.length() - 0.02;
+      ray.direction.normalize();
+      return boxes.some((b) => ray.intersectBox(b, hit) && hit.distanceTo(camera.position) < far);
+    };
+    // Letak nama tempat mengikut kamera; langkau yang bertindih atau di luar bingkai
+    const place = () => {
+      const { clientWidth: w, clientHeight: h } = el;
+      const used = [];
+      const floor = h - (bar.current?.offsetHeight || 0) - 24;
+      pins.current.forEach((pin) => {
+        if (!pin) return;
+        at.set(+pin.dataset.x, +pin.dataset.y, +pin.dataset.z);
+        const behind = hidden();
+        at.project(camera);
+        const x = ((at.x + 1) / 2) * w;
+        const y = ((1 - at.y) / 2) * h;
+        const half = pin.offsetWidth / 2 + 3;
+        const box = [x - half, y - pin.offsetHeight - 3, x + half, y];
+        const ok = !behind && at.z < 1 && box[0] > 0 && box[1] > 0 && box[2] < w && y < floor
+          && !used.some((u) => box[0] < u[2] && box[2] > u[0] && box[1] < u[3] && box[3] > u[1]);
+        if (ok) used.push(box);
+        pin.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+        pin.style.opacity = ok ? 1 : 0;
+      });
+    };
     const loop = (now) => {
       raf = 0;
       if (!visible) return;
@@ -154,6 +193,7 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
         camera.position.add(reach);
       }
       renderer.render(scene, camera);
+      place();
       frames -= 1;
       // controls.update() mungkin sudah menjadualkan bingkai melalui need()
       if (raf) return;
@@ -263,7 +303,7 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
       el.remove();
       api.current = null;
     };
-  }, [near, lit, label, view]);
+  }, [near, lit, label, view, solids]);
 
   // Muat model (versi web atau kualiti tinggi)
   const file = hd && hdSrc ? hdSrc : src;
@@ -322,6 +362,10 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
     else box.current.requestFullscreen?.();
   }, []);
 
+  useEffect(() => {
+    if (names) api.current?.need();
+  }, [names, state]);
+
   const btn =
     'inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-full border border-line bg-white/90 px-3 text-sm font-semibold text-royal backdrop-blur transition-colors hover:border-royal';
   const ready = state === 'ready';
@@ -348,8 +392,26 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
           Model 3D tidak dapat dibuka pada peranti ini. Gambar model dipaparkan sebagai ganti.
         </p>
       )}
+      {ready && labels && names && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {labels.map(([name, x, y, z], i) => (
+            <div
+              key={name}
+              ref={(n) => { pins.current[i] = n; }}
+              data-x={x}
+              data-y={y}
+              data-z={z}
+              className="absolute left-0 top-0 flex flex-col items-center opacity-0 transition-opacity duration-200"
+            >
+              <span className="whitespace-nowrap rounded-full bg-royal-deep px-2.5 py-1 text-xs font-semibold text-white md:px-3 md:py-1.5 md:text-[13px]">{name}</span>
+              <span className="h-5 w-px bg-royal-deep md:h-7" />
+              <span className="-mb-1 -mt-1 h-2 w-2 rounded-full bg-gold ring-2 ring-royal-deep" />
+            </div>
+          ))}
+        </div>
+      )}
       {ready && (
-        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-center gap-2 md:inset-x-5 md:bottom-5 md:justify-between">
+        <div ref={bar} className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-center gap-2 md:inset-x-5 md:bottom-5 md:justify-between">
           <div className="flex gap-2">
             <button type="button" onClick={() => setSpin((v) => !v)} className={btn} aria-label={spin ? 'Hentikan pusingan' : 'Pusing automatik'}>
               {spin ? <Pause size={18} /> : <RotateCw size={18} />}
@@ -359,6 +421,12 @@ export default function ModelViewer({ src, hdSrc, hdSize, poster, label, view, l
               <RotateCcw size={18} />
               <span className="hidden sm:inline">Set semula</span>
             </button>
+            {labels && (
+              <button type="button" onClick={() => setNames((v) => !v)} aria-pressed={names} aria-label="Nama tempat" className={`${btn} ${names ? '!bg-royal !text-white' : ''}`}>
+                <Tag size={18} />
+                <span className="hidden sm:inline">Nama</span>
+              </button>
+            )}
           </div>
           <div className="flex gap-1.5">
             {arrows.map(([name, Icon, dx, dy]) => (

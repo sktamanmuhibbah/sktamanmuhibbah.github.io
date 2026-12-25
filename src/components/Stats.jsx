@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Users, GraduationCap, School, Calendar } from 'lucide-react';
 import { useSite } from '../lib/data';
 
-const Counter = ({ value, run }) => {
+export const Counter = ({ value, run }) => {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (!run) return;
