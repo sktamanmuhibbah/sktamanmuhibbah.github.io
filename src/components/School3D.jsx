@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ModelViewer from './ModelViewer';
 import Sejarah from './Sejarah';
-import PelanSekolah from './PelanSekolah';
 import { lambangLogo, warnaLogo } from '../data/sekolah';
 import { bangunan, namaTempat } from '../data/tur';
 import { scrollToId } from '../lib/format';
 
-// Page "Kenali SKTM": bangunan 3D, video dengan sejarah sekolah, pelan lokasi dan maksud logo
+// Page "Kenali SKTM": bangunan 3D, video dengan sejarah sekolah dan maksud logo
 const base = import.meta.env.BASE_URL;
 
 const BUILDING_VIEW = { dir: [-0.42, 0.62, 1], fit: [0.62, 0.42], minPolar: 0.12, maxPolar: 1.42, minZoom: 0.16, maxZoom: 1.9, target: [0.01, 0.02, 0.03] };
@@ -16,7 +15,6 @@ const LOGO_VIEW = { dir: [-0.35, 0.06, 1], fit: [1.1, 1.14], minPolar: 0.7, maxP
 
 const JUMP = [
   ['Video dan sejarah', 'sejarah'],
-  ['Pelan lokasi', 'pelan'],
   ['Maksud logo', 'logo'],
 ];
 
@@ -66,7 +64,6 @@ const School3D = () => {
       </section>
 
       <Sejarah />
-      <PelanSekolah />
 
       <section id="logo" className="container-x py-16 md:py-24">
         <div className="grid items-center gap-8 md:grid-cols-12 md:gap-14">

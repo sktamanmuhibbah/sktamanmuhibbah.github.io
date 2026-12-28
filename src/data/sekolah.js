@@ -61,4 +61,3 @@ export const warnaLogo = [
   { color: '#F4E31F', title: 'Kuning', text: 'Simbol usaha untuk berjaya dan berbakti kepada negara yang berdaulat.' },
 ];
 
-export const petaSekolah = 'https://www.google.com/maps/search/?api=1&query=1.6274390569947,103.615968523264';

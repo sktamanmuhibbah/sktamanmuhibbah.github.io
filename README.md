@@ -5,7 +5,7 @@ Projek React + Vite untuk portal sekolah SK Taman Muhibbah, Senai, Johor.
 **Kod sekolah:** JBA8028  
 **Alamat:** Jalan Jambu Air Saleng, Taman Muhibbah, 81400 Senai, Johor  
 **Telefon:** 07-6572851  
-**E-mel:** sekolah-3772-cm2@moe-dl.edu.my  
+**E-mel:** jba8028@moe.edu.my  
 **Slogan:** Berusaha, Berjaya, Berbakti
 
 ## Keperluan komputer

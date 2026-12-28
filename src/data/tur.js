@@ -1,6 +1,6 @@
 // ============================================================
 // LAWATAN 3D DI BANNER (drone ke model 3D)
-// Nama bilik ikut pelan lokasi rasmi 2026 (PelanSekolah.jsx).
+// Nama tempat umum sahaja; pelan terperinci sekolah tidak dipaparkan kepada awam.
 //
 // Koordinat ikut model 3D selepas diskalakan kepada lebar 2 unit:
 //   x: barat (-) ke timur (+),  z: utara (-) ke selatan (+),  y: tinggi
