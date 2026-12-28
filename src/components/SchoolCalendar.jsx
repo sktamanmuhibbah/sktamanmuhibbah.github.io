@@ -72,7 +72,6 @@ const SchoolCalendar = () => {
     // Termasuk acara yang bermula tahun lepas tetapi tamat tahun ini (contoh: cuti Disember-Januari)
     extra: (q) => q.or(`start_date.gte.${year}-01-01,end_date.gte.${year}-01-01`).lte('start_date', `${year + 1}-12-31`),
   });
-  if (!loading && rows.length === 0) return null;
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -88,6 +87,9 @@ const SchoolCalendar = () => {
           <div className="lg:col-span-4" data-fx="fade">
             <MonthGrid events={rows} today={today} />
           </div>
+          {!loading && rows.length === 0 && (
+            <p className="rounded-[18px] border border-line bg-white p-6 text-muted lg:col-span-8">Takwim aktiviti sekolah akan dikemas kini tidak lama lagi.</p>
+          )}
           <ul className="grid gap-3 lg:col-span-8" data-fx="stagger">
             {list.map((e) => {
               const { day, month } = dayMonth(e.start_date);

@@ -137,7 +137,7 @@ const Bento = () => {
           <Angka label="Kelas" value={n(s.kelas)} loading={loading} className="bg-lavender text-royal" />
           <div className={`${TILE} flex min-h-[140px] flex-col justify-between border border-line bg-white`}>
             <div>
-              <h2 className="flex items-center gap-1.5 !font-sans text-[15px] font-semibold text-ink"><Clock size={16} /> Waktu sekolah</h2>
+              <h2 className="flex items-center gap-1.5 !font-sans text-[15px] font-semibold text-ink"><Clock size={16} /> Waktu pejabat</h2>
               <p className="mt-2 text-sm leading-snug text-muted">{profil.operatingHours}</p>
             </div>
             <a href={`tel:${String(profil.phone).replace(/[^\d+]/g, '')}`} className="mt-2 inline-flex min-h-[44px] items-center gap-2 font-semibold text-royal hover:underline">

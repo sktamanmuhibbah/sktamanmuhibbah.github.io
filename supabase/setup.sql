@@ -334,16 +334,16 @@ declare
     'address','Jalan Jambu Air Saleng, Taman Muhibbah, 81400 Senai, Johor',
     'phone','07-6572851',
     'fax','',
-    'email','sekolah-3772-cm2@moe-dl.edu.my',
+    'email','jba8028@moe.edu.my',
     'slogan','Berusaha, Berjaya, Berbakti',
     'established', 2002,
-    'operatingHours','Isnin – Jumaat: 7:30 pagi – 1:30 petang',
+    'operatingHours','Isnin – Jumaat: 8.00 pagi – 4.30 petang',
     'ppd','Pejabat Pendidikan Daerah Kulai',
     'facebook','https://www.facebook.com/sktamanmuhibbah',
     'logo_url','',
     'hero_image_url','',
     'map_embed_url','',
-    'intro','Sekolah kebangsaan di Kulai, Johor yang komited melahirkan murid cemerlang, berakhlak mulia dan berdaya saing.'
+    'intro','Sekolah kebangsaan di Senai, Johor yang komited melahirkan murid cemerlang, berakhlak mulia dan berdaya saing.'
   );
   v_vm jsonb := jsonb_build_object(
     'vision','Melahirkan murid yang cemerlang, berakhlak mulia dan berdaya saing tinggi.',
