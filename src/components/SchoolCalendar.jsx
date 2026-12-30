@@ -39,7 +39,7 @@ function MonthGrid({ events, today, ym, min, max, onChange }) {
 
   return (
     <div className="rounded-[20px] border border-line bg-white p-5 md:p-6 shadow-soft">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <button type="button" className={NAV_BTN} onClick={() => onChange(ym - 1)} disabled={ym <= min} aria-label="Bulan sebelumnya">
           <ChevronLeft size={20} />
         </button>
@@ -47,7 +47,7 @@ function MonthGrid({ events, today, ym, min, max, onChange }) {
           value={ym}
           onChange={(e) => onChange(Number(e.target.value))}
           aria-label="Pilih bulan"
-          className="h-11 min-w-0 flex-1 cursor-pointer rounded-[12px] border border-line bg-white px-3 text-base font-semibold text-ink"
+          className="h-11 min-w-0 flex-1 cursor-pointer rounded-[12px] border border-line bg-white px-2 text-base font-semibold text-ink lg:text-sm xl:px-3 xl:text-base"
         >
           {Array.from({ length: max - min + 1 }, (_, i) => (
             <option key={min + i} value={min + i}>{namaBulan(min + i)}</option>
