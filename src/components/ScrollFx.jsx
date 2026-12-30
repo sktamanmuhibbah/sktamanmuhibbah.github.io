@@ -147,13 +147,16 @@ export default function ScrollFx() {
       );
       if (changed) {
         cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+        // true = tunggu scroll berhenti dahulu, supaya laman tidak tersentak semasa jari menatal
+        raf = requestAnimationFrame(() => ScrollTrigger.refresh(true));
       }
     });
-    mo.observe(document.body, { childList: true, subtree: true });
+    // Perhati #root sahaja, JANGAN document.body: refresh() menambah dan membuang satu <div>
+    // ukuran pada body, jadi memerhati body mencetuskan refresh tanpa henti (laman bergetar di iPhone).
+    mo.observe(document.getElementById('root'), { childList: true, subtree: true });
 
     // Gambar yang siap dimuat mengubah tinggi laman
-    const onLoad = () => ScrollTrigger.refresh();
+    const onLoad = () => ScrollTrigger.refresh(true);
     window.addEventListener('load', onLoad);
 
     return () => {
